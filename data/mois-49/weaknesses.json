@@ -1,0 +1,1378 @@
+{
+  "standard": "MOIS Software Development Security Guide",
+  "version": "2021",
+  "items": [
+    {
+      "id": "SR1-01",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "SQL 삽입",
+      "nameEn": "SQL Injection",
+      "cweIds": ["CWE-89"],
+      "severity": "상",
+      "description": "검증되지 않은 외부 입력값이 SQL 쿼리 생성에 사용되어 DB에서 비정상적인 쿼리가 실행될 수 있는 보안약점",
+      "diagnosisCriteria": "외부 입력값이 SQL 쿼리문 생성에 직접 사용되는지 확인. PreparedStatement 또는 ORM 파라미터 바인딩 사용 여부 점검",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "String query = \"SELECT * FROM users WHERE id = '\" + userInput + \"'\";\nStatement stmt = conn.createStatement();\nResultSet rs = stmt.executeQuery(query);",
+            "explanation": "외부 입력값(userInput)이 SQL 쿼리에 직접 결합되어 SQL 삽입 공격이 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "String query = \"SELECT * FROM users WHERE id = ?\";\nPreparedStatement pstmt = conn.prepareStatement(query);\npstmt.setString(1, userInput);\nResultSet rs = pstmt.executeQuery();",
+            "explanation": "PreparedStatement의 파라미터 바인딩을 사용하여 SQL 삽입 방지"
+          }
+        ]
+      },
+      "remediation": "1) PreparedStatement 객체를 사용하여 파라미터 바인딩 방식으로 쿼리 실행\n2) ORM 프레임워크 사용 시 파라미터 바인딩 적용\n3) 입력값에 대한 화이트리스트 검증 수행\n4) 최소 권한 원칙으로 DB 계정 관리",
+      "references": ["CWE-89", "OWASP Top 10 2021 A03"]
+    },
+    {
+      "id": "SR1-02",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "코드 삽입",
+      "nameEn": "Code Injection",
+      "cweIds": ["CWE-94"],
+      "severity": "상",
+      "description": "검증되지 않은 외부 입력값이 코드 생성에 사용되어 공격자가 원하는 코드를 실행할 수 있는 보안약점",
+      "diagnosisCriteria": "eval(), Runtime.exec() 등 코드 실행 함수에 외부 입력값이 사용되는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "ScriptEngine engine = new ScriptEngineManager().getEngineByName(\"javascript\");\nengine.eval(userInput);",
+            "explanation": "사용자 입력이 스크립트 엔진의 eval()에 직접 전달되어 임의 코드 실행 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "// 허용된 명령어 화이트리스트로 검증\nList<String> allowedCommands = Arrays.asList(\"sum\", \"avg\", \"count\");\nif (allowedCommands.contains(userInput)) {\n    executeAllowedOperation(userInput);\n}",
+            "explanation": "화이트리스트 기반으로 허용된 명령만 실행하도록 제한"
+          }
+        ]
+      },
+      "remediation": "1) 외부 입력값을 코드 실행 함수에 직접 사용하지 않음\n2) 사전 정의된 화이트리스트로 입력값 검증\n3) 동적 코드 실행이 필요한 경우 샌드박스 환경 사용",
+      "references": ["CWE-94"]
+    },
+    {
+      "id": "SR1-03",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "경로 조작 및 자원 삽입",
+      "nameEn": "Path Traversal and Resource Injection",
+      "cweIds": ["CWE-22", "CWE-99"],
+      "severity": "상",
+      "description": "검증되지 않은 외부 입력값이 파일 경로나 자원 식별자로 사용되어 시스템 자원에 비정상적으로 접근할 수 있는 보안약점",
+      "diagnosisCriteria": "파일 경로 생성 시 외부 입력값의 '..' 등 경로 조작 문자 필터링 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "String fileName = request.getParameter(\"file\");\nFile file = new File(\"/data/\" + fileName);\nFileInputStream fis = new FileInputStream(file);",
+            "explanation": "입력값에 '../../../etc/passwd' 등의 경로 조작이 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "String fileName = request.getParameter(\"file\");\nif (fileName.contains(\"..\") || fileName.contains(\"/\") || fileName.contains(\"\\\\\")) {\n    throw new SecurityException(\"Invalid file name\");\n}\nFile file = new File(\"/data/\" + fileName);\nString canonicalPath = file.getCanonicalPath();\nif (!canonicalPath.startsWith(\"/data/\")) {\n    throw new SecurityException(\"Path traversal detected\");\n}",
+            "explanation": "경로 조작 문자 필터링 및 canonical path 검증으로 디렉토리 탈출 방지"
+          }
+        ]
+      },
+      "remediation": "1) 외부 입력값에서 경로 조작 문자(.., /, \\) 필터링\n2) Canonical Path를 이용한 경로 검증\n3) 파일 접근을 허용된 디렉토리로 제한",
+      "references": ["CWE-22", "CWE-99"]
+    },
+    {
+      "id": "SR1-04",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "크로스사이트 스크립팅(XSS)",
+      "nameEn": "Cross-Site Scripting",
+      "cweIds": ["CWE-79"],
+      "severity": "상",
+      "description": "검증되지 않은 외부 입력값이 웹 페이지에 포함되어 사용자 브라우저에서 악성 스크립트가 실행될 수 있는 보안약점",
+      "diagnosisCriteria": "외부 입력값이 HTML 출력에 사용될 때 이스케이프 처리 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "String name = request.getParameter(\"name\");\nout.println(\"<p>Hello, \" + name + \"</p>\");",
+            "explanation": "사용자 입력이 HTML에 직접 출력되어 스크립트 삽입 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "String name = request.getParameter(\"name\");\nString safeName = ESAPI.encoder().encodeForHTML(name);\nout.println(\"<p>Hello, \" + safeName + \"</p>\");",
+            "explanation": "ESAPI 라이브러리를 사용하여 HTML 인코딩 처리"
+          }
+        ]
+      },
+      "remediation": "1) 외부 입력값을 HTML 출력 시 HTML 엔티티로 인코딩\n2) ESAPI 등 보안 라이브러리 사용\n3) CSP(Content Security Policy) 헤더 설정\n4) HTTPOnly 쿠키 플래그 설정",
+      "references": ["CWE-79", "OWASP Top 10 2021 A03"]
+    },
+    {
+      "id": "SR1-05",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "운영체제 명령어 삽입",
+      "nameEn": "OS Command Injection",
+      "cweIds": ["CWE-78"],
+      "severity": "상",
+      "description": "검증되지 않은 외부 입력값이 운영체제 명령어 생성에 사용되어 임의의 명령어가 실행될 수 있는 보안약점",
+      "diagnosisCriteria": "Runtime.exec(), ProcessBuilder 등에 외부 입력값이 사용되는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "String cmd = \"ping \" + request.getParameter(\"host\");\nRuntime.getRuntime().exec(cmd);",
+            "explanation": "사용자 입력이 OS 명령어에 직접 결합되어 명령어 삽입 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "String host = request.getParameter(\"host\");\nif (!host.matches(\"^[a-zA-Z0-9.-]+$\")) {\n    throw new SecurityException(\"Invalid host\");\n}\nProcessBuilder pb = new ProcessBuilder(\"ping\", \"-c\", \"3\", host);\npb.start();",
+            "explanation": "입력값 화이트리스트 검증 및 명령어와 인자 분리"
+          }
+        ]
+      },
+      "remediation": "1) 외부 입력값으로 OS 명령어를 직접 생성하지 않음\n2) 필요 시 화이트리스트 기반 입력값 검증\n3) 명령어와 인자를 분리하여 전달 (ProcessBuilder 사용)",
+      "references": ["CWE-78", "OWASP Top 10 2021 A03"]
+    },
+    {
+      "id": "SR1-06",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "위험한 형식 파일 업로드",
+      "nameEn": "Unrestricted Upload of File with Dangerous Type",
+      "cweIds": ["CWE-434"],
+      "severity": "상",
+      "description": "서버 측에서 파일 확장자 등을 검증하지 않고 업로드를 허용하여 공격자가 악성 파일을 업로드할 수 있는 보안약점",
+      "diagnosisCriteria": "업로드 파일의 확장자, MIME 타입, 파일 크기 검증 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "Part filePart = request.getPart(\"file\");\nString fileName = filePart.getSubmittedFileName();\nfilePart.write(\"/uploads/\" + fileName);",
+            "explanation": "업로드 파일에 대한 검증 없이 저장하여 웹셸 등 악성 파일 업로드 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "Part filePart = request.getPart(\"file\");\nString fileName = filePart.getSubmittedFileName();\nString ext = fileName.substring(fileName.lastIndexOf(\".\")).toLowerCase();\nList<String> allowed = Arrays.asList(\".jpg\", \".png\", \".pdf\");\nif (!allowed.contains(ext)) {\n    throw new SecurityException(\"File type not allowed\");\n}\nString safeName = UUID.randomUUID() + ext;\nfilePart.write(\"/uploads/\" + safeName);",
+            "explanation": "허용 확장자 화이트리스트 검증 및 파일명 랜덤화"
+          }
+        ]
+      },
+      "remediation": "1) 업로드 파일 확장자 화이트리스트 검증\n2) 파일명을 랜덤하게 변경\n3) 업로드 디렉토리의 실행 권한 제거\n4) 파일 크기 제한 설정",
+      "references": ["CWE-434"]
+    },
+    {
+      "id": "SR1-07",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "신뢰되지 않는 URL 주소로 자동접속 연결",
+      "nameEn": "URL Redirection to Untrusted Site (Open Redirect)",
+      "cweIds": ["CWE-601"],
+      "severity": "중",
+      "description": "사용자 입력값으로 리다이렉트할 URL을 검증 없이 사용하여 피싱 사이트 등으로 리다이렉트될 수 있는 보안약점",
+      "diagnosisCriteria": "리다이렉트 URL이 외부 입력에 의해 결정되고, 화이트리스트 검증이 없는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "String url = request.getParameter(\"redirect\");\nresponse.sendRedirect(url);",
+            "explanation": "외부 입력 URL로 직접 리다이렉트하여 피싱 공격 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "String url = request.getParameter(\"redirect\");\nList<String> allowedUrls = Arrays.asList(\"/home\", \"/dashboard\");\nif (allowedUrls.contains(url)) {\n    response.sendRedirect(url);\n} else {\n    response.sendRedirect(\"/home\");\n}",
+            "explanation": "허용된 URL 화이트리스트로 리다이렉트 대상 제한"
+          }
+        ]
+      },
+      "remediation": "1) 리다이렉트 URL을 화이트리스트로 제한\n2) 상대 경로만 허용\n3) 외부 URL 리다이렉트 시 사용자에게 경고 표시",
+      "references": ["CWE-601"]
+    },
+    {
+      "id": "SR1-08",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "크로스사이트 요청 위조(CSRF)",
+      "nameEn": "Cross-Site Request Forgery",
+      "cweIds": ["CWE-352"],
+      "severity": "상",
+      "description": "사용자가 자신의 의지와 무관하게 공격자가 의도한 행위를 특정 웹사이트에 요청하게 되는 보안약점",
+      "diagnosisCriteria": "중요 기능(비밀번호 변경, 결제 등)에 CSRF 토큰 적용 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "// POST 요청 처리 시 CSRF 토큰 미검증\n@PostMapping(\"/transfer\")\npublic void transfer(@RequestParam long amount) {\n    accountService.transfer(amount);\n}",
+            "explanation": "CSRF 토큰 없이 중요 기능을 처리하여 CSRF 공격 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "// Spring Security CSRF 보호 활성화\n@Configuration\npublic class SecurityConfig {\n    @Bean\n    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        http.csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()));\n        return http.build();\n    }\n}",
+            "explanation": "Spring Security의 CSRF 보호 기능 활성화"
+          }
+        ]
+      },
+      "remediation": "1) CSRF 토큰을 폼에 포함하고 서버에서 검증\n2) Spring Security 등 프레임워크의 CSRF 보호 기능 활성화\n3) SameSite 쿠키 속성 설정\n4) Referer/Origin 헤더 검증",
+      "references": ["CWE-352", "OWASP Top 10 2021 A01"]
+    },
+    {
+      "id": "SR1-09",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "서버사이드 요청 위조(SSRF)",
+      "nameEn": "Server-Side Request Forgery",
+      "cweIds": ["CWE-918"],
+      "severity": "상",
+      "description": "검증되지 않은 외부 입력값이 서버 측 요청의 대상 URL로 사용되어 내부 시스템에 비인가 접근이 가능한 보안약점",
+      "diagnosisCriteria": "서버에서 외부 URL 요청 시 입력값의 내부 IP/호스트 필터링 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "String url = request.getParameter(\"url\");\nURL targetUrl = new URL(url);\nHttpURLConnection conn = (HttpURLConnection) targetUrl.openConnection();",
+            "explanation": "사용자 입력 URL로 서버 측 요청을 수행하여 내부 네트워크 접근 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "String url = request.getParameter(\"url\");\nURL targetUrl = new URL(url);\nInetAddress addr = InetAddress.getByName(targetUrl.getHost());\nif (addr.isLoopbackAddress() || addr.isSiteLocalAddress()) {\n    throw new SecurityException(\"Internal address not allowed\");\n}\n// 허용된 도메인 화이트리스트 검증\nList<String> allowed = Arrays.asList(\"api.example.com\");\nif (!allowed.contains(targetUrl.getHost())) {\n    throw new SecurityException(\"Domain not allowed\");\n}",
+            "explanation": "내부 IP 차단 및 허용 도메인 화이트리스트 검증"
+          }
+        ]
+      },
+      "remediation": "1) 요청 대상 URL의 내부 IP/루프백 주소 차단\n2) 허용 도메인 화이트리스트 적용\n3) 불필요한 프로토콜(file://, gopher://) 차단",
+      "references": ["CWE-918", "OWASP Top 10 2021 A10"]
+    },
+    {
+      "id": "SR1-10",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "HTTP 응답분할",
+      "nameEn": "HTTP Response Splitting",
+      "cweIds": ["CWE-113"],
+      "severity": "중",
+      "description": "HTTP 응답 헤더에 검증되지 않은 외부 입력값이 포함되어 헤더 조작이 가능한 보안약점",
+      "diagnosisCriteria": "HTTP 응답 헤더 설정 시 개행문자(CR/LF) 필터링 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "String value = request.getParameter(\"lang\");\nresponse.setHeader(\"Content-Language\", value);",
+            "explanation": "개행문자가 포함된 입력값으로 HTTP 응답 헤더 조작 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "String value = request.getParameter(\"lang\");\nString safeValue = value.replaceAll(\"[\\\\r\\\\n]\", \"\");\nresponse.setHeader(\"Content-Language\", safeValue);",
+            "explanation": "개행문자(CR/LF) 제거로 응답분할 방지"
+          }
+        ]
+      },
+      "remediation": "1) HTTP 헤더에 사용되는 입력값에서 개행문자(CR, LF) 제거\n2) 최신 웹 프레임워크 사용 (대부분 자동 방어)",
+      "references": ["CWE-113"]
+    },
+    {
+      "id": "SR1-11",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "정수형 오버플로우",
+      "nameEn": "Integer Overflow",
+      "cweIds": ["CWE-190"],
+      "severity": "중",
+      "description": "정수형 변수의 값이 허용 범위를 초과하여 의도하지 않은 결과가 발생할 수 있는 보안약점",
+      "diagnosisCriteria": "정수 연산 수행 시 오버플로우 검증 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "int size = Integer.parseInt(request.getParameter(\"size\"));\nbyte[] buffer = new byte[size]; // size가 음수이면 NegativeArraySizeException",
+            "explanation": "정수 오버플로우로 인한 비정상 메모리 할당"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "int size = Integer.parseInt(request.getParameter(\"size\"));\nif (size < 0 || size > MAX_BUFFER_SIZE) {\n    throw new IllegalArgumentException(\"Invalid size\");\n}\nbyte[] buffer = new byte[size];",
+            "explanation": "범위 검증을 수행하여 오버플로우 방지"
+          }
+        ]
+      },
+      "remediation": "1) 정수 연산 전 범위 검증 수행\n2) 적절한 크기의 정수형 사용\n3) Math.addExact() 등 오버플로우 감지 함수 사용",
+      "references": ["CWE-190"]
+    },
+    {
+      "id": "SR1-12",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "보안기능 결정에 사용되는 부적절한 입력값",
+      "nameEn": "Reliance on Untrusted Inputs in a Security Decision",
+      "cweIds": ["CWE-807"],
+      "severity": "상",
+      "description": "쿠키, 환경변수, 히든 필드 등 사용자가 조작 가능한 값을 보안 기능의 판단 근거로 사용하는 보안약점",
+      "diagnosisCriteria": "인증/인가 판단에 클라이언트 측 데이터를 직접 사용하는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "String role = request.getParameter(\"role\");\nif (\"admin\".equals(role)) {\n    grantAdminAccess();\n}",
+            "explanation": "클라이언트에서 전달된 role 파라미터로 관리자 권한 결정"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "HttpSession session = request.getSession();\nString role = (String) session.getAttribute(\"role\");\nif (\"admin\".equals(role)) {\n    grantAdminAccess();\n}",
+            "explanation": "서버 세션에 저장된 인증 정보로 권한 결정"
+          }
+        ]
+      },
+      "remediation": "1) 보안 결정에 서버 측 세션 정보 사용\n2) 클라이언트 측 데이터를 보안 결정에 사용하지 않음\n3) JWT 등 서명된 토큰 사용 시 서버에서 검증",
+      "references": ["CWE-807"]
+    },
+    {
+      "id": "SR1-13",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "메모리 버퍼 오버플로우",
+      "nameEn": "Buffer Overflow",
+      "cweIds": ["CWE-119", "CWE-120"],
+      "severity": "상",
+      "description": "메모리 버퍼의 경계를 초과하여 데이터를 쓰거나 읽어 비정상 동작이 발생할 수 있는 보안약점",
+      "diagnosisCriteria": "C/C++ 환경에서 버퍼 크기 검증 없는 메모리 복사 함수 사용 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "c",
+            "code": "char buffer[256];\nstrcpy(buffer, userInput); // 입력 크기 미검증",
+            "explanation": "버퍼 크기를 검증하지 않은 strcpy로 버퍼 오버플로우 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "c",
+            "code": "char buffer[256];\nstrncpy(buffer, userInput, sizeof(buffer) - 1);\nbuffer[sizeof(buffer) - 1] = '\\0';",
+            "explanation": "strncpy로 복사 크기를 제한하여 오버플로우 방지"
+          }
+        ]
+      },
+      "remediation": "1) 크기 제한이 있는 안전한 함수 사용 (strncpy, snprintf 등)\n2) 입력 데이터 길이 검증\n3) Java, Python 등 메모리 안전 언어 사용 권장",
+      "references": ["CWE-119", "CWE-120"]
+    },
+    {
+      "id": "SR1-14",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "포맷 스트링 삽입",
+      "nameEn": "Format String Vulnerability",
+      "cweIds": ["CWE-134"],
+      "severity": "상",
+      "description": "외부 입력값이 포맷 스트링으로 사용되어 메모리 내용 노출이나 비정상 동작이 발생할 수 있는 보안약점",
+      "diagnosisCriteria": "printf 계열 함수에 외부 입력이 포맷 스트링으로 사용되는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "c",
+            "code": "printf(userInput); // 사용자 입력이 포맷 스트링으로 사용",
+            "explanation": "사용자 입력에 %x, %n 등 포맷 지정자가 포함되면 메모리 노출/조작 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "c",
+            "code": "printf(\"%s\", userInput); // 포맷 스트링을 고정하고 입력값은 인자로 전달",
+            "explanation": "포맷 스트링을 상수로 지정하고 입력값은 인자로 전달"
+          }
+        ]
+      },
+      "remediation": "1) 사용자 입력을 포맷 스트링으로 사용하지 않음\n2) 포맷 스트링은 상수로 지정\n3) 입력값은 포맷 함수의 인자로 전달",
+      "references": ["CWE-134"]
+    },
+    {
+      "id": "SR1-15",
+      "category": { "code": "SR1", "name": "입력데이터 검증 및 표현" },
+      "name": "XML 외부개체 삽입(XXE)",
+      "nameEn": "XML External Entity Injection",
+      "cweIds": ["CWE-611"],
+      "severity": "상",
+      "description": "XML 파싱 시 외부 엔티티 처리가 활성화되어 있어 서버 파일 읽기, SSRF 등이 가능한 보안약점",
+      "diagnosisCriteria": "XML 파서의 외부 엔티티 처리 비활성화 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();\nDocumentBuilder db = dbf.newDocumentBuilder();\nDocument doc = db.parse(xmlInput);",
+            "explanation": "외부 엔티티 처리가 기본 활성화되어 XXE 공격 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();\ndbf.setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true);\ndbf.setFeature(\"http://xml.org/sax/features/external-general-entities\", false);\ndbf.setFeature(\"http://xml.org/sax/features/external-parameter-entities\", false);\nDocumentBuilder db = dbf.newDocumentBuilder();\nDocument doc = db.parse(xmlInput);",
+            "explanation": "DTD 및 외부 엔티티 처리를 비활성화하여 XXE 방지"
+          }
+        ]
+      },
+      "remediation": "1) XML 파서의 외부 엔티티 처리 비활성화\n2) DTD(Document Type Definition) 처리 비활성화\n3) 안전한 XML 파서 설정 사용",
+      "references": ["CWE-611", "OWASP Top 10 2021 A05"]
+    },
+    {
+      "id": "SR2-01",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "적절한 인증 없는 중요기능 허용",
+      "nameEn": "Missing Authentication for Critical Function",
+      "cweIds": ["CWE-306"],
+      "severity": "상",
+      "description": "중요 기능에 대해 인증 절차가 누락되어 비인가 사용자가 중요 기능을 실행할 수 있는 보안약점",
+      "diagnosisCriteria": "중요 기능(결제, 관리자 기능 등) 수행 전 인증 검증 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "@PostMapping(\"/admin/deleteUser\")\npublic void deleteUser(@RequestParam String userId) {\n    userService.deleteUser(userId);\n}",
+            "explanation": "인증 검증 없이 관리자 기능 수행 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "@PostMapping(\"/admin/deleteUser\")\n@PreAuthorize(\"hasRole('ADMIN')\")\npublic void deleteUser(@RequestParam String userId, Authentication auth) {\n    userService.deleteUser(userId);\n}",
+            "explanation": "Spring Security의 @PreAuthorize로 권한 검증 후 기능 수행"
+          }
+        ]
+      },
+      "remediation": "1) 모든 중요 기능에 인증/인가 검증 적용\n2) Spring Security 등 프레임워크의 인증 메커니즘 사용\n3) 세션 기반 또는 토큰 기반 인증 적용",
+      "references": ["CWE-306"]
+    },
+    {
+      "id": "SR2-02",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "부적절한 인가",
+      "nameEn": "Improper Authorization",
+      "cweIds": ["CWE-285"],
+      "severity": "상",
+      "description": "접근제어가 부적절하여 인가되지 않은 사용자가 자원에 접근할 수 있는 보안약점",
+      "diagnosisCriteria": "자원 접근 시 사용자 권한 검증 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "@GetMapping(\"/user/{id}/profile\")\npublic UserProfile getProfile(@PathVariable String id) {\n    return userService.getProfile(id); // 다른 사용자 프로필 조회 가능\n}",
+            "explanation": "요청자와 대상 사용자의 일치 여부를 검증하지 않음"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "@GetMapping(\"/user/{id}/profile\")\npublic UserProfile getProfile(@PathVariable String id, Authentication auth) {\n    if (!id.equals(auth.getName()) && !hasRole(auth, \"ADMIN\")) {\n        throw new AccessDeniedException(\"Access denied\");\n    }\n    return userService.getProfile(id);\n}",
+            "explanation": "요청자 권한을 검증하여 적절한 인가 처리"
+          }
+        ]
+      },
+      "remediation": "1) 모든 자원 접근에 대해 인가 검증 수행\n2) RBAC(역할기반접근제어) 적용\n3) 수평적/수직적 권한 상승 모두 점검",
+      "references": ["CWE-285"]
+    },
+    {
+      "id": "SR2-03",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "중요한 자원에 대한 잘못된 권한 설정",
+      "nameEn": "Incorrect Permission Assignment for Critical Resource",
+      "cweIds": ["CWE-732"],
+      "severity": "상",
+      "description": "중요 자원(파일, 디렉토리 등)에 대해 부적절한 권한이 설정되어 비인가 접근이 가능한 보안약점",
+      "diagnosisCriteria": "설정 파일, 로그 파일 등 중요 자원의 접근 권한 적절성 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "File configFile = new File(\"/app/config.properties\");\nconfigFile.setReadable(true, false); // 모든 사용자에게 읽기 권한",
+            "explanation": "중요 설정 파일에 과도한 권한 부여"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "File configFile = new File(\"/app/config.properties\");\nconfigFile.setReadable(true, true); // 소유자만 읽기 가능\nconfigFile.setWritable(true, true); // 소유자만 쓰기 가능",
+            "explanation": "최소 권한 원칙에 따라 소유자만 접근 가능하도록 설정"
+          }
+        ]
+      },
+      "remediation": "1) 최소 권한 원칙 적용\n2) 중요 파일의 접근 권한을 소유자로 제한\n3) 설정 파일 암호화 고려",
+      "references": ["CWE-732"]
+    },
+    {
+      "id": "SR2-04",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "취약한 암호화 알고리즘 사용",
+      "nameEn": "Use of a Broken or Risky Cryptographic Algorithm",
+      "cweIds": ["CWE-327"],
+      "severity": "상",
+      "description": "DES, MD5, SHA-1 등 안전하지 않은 암호화 알고리즘을 사용하는 보안약점",
+      "diagnosisCriteria": "취약한 알고리즘(DES, RC4, MD5, SHA-1) 사용 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "MessageDigest md = MessageDigest.getInstance(\"MD5\");\nbyte[] hash = md.digest(password.getBytes());",
+            "explanation": "MD5는 충돌 공격에 취약하여 비밀번호 해싱에 부적절"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "// 비밀번호 해싱: bcrypt 사용\nString hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt(12));\n\n// 데이터 암호화: AES-256 사용\nCipher cipher = Cipher.getInstance(\"AES/GCM/NoPadding\");\nSecretKeySpec keySpec = new SecretKeySpec(key, \"AES\");\ncipher.init(Cipher.ENCRYPT_MODE, keySpec, gcmSpec);",
+            "explanation": "비밀번호는 bcrypt, 데이터 암호화는 AES-256-GCM 사용"
+          }
+        ]
+      },
+      "remediation": "1) 비밀번호 저장: bcrypt, scrypt, Argon2 사용\n2) 대칭키 암호화: AES-256 사용\n3) 해시: SHA-256 이상 사용\n4) DES, RC4, MD5, SHA-1 사용 금지",
+      "references": ["CWE-327"]
+    },
+    {
+      "id": "SR2-05",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "암호화되지 않은 중요정보",
+      "nameEn": "Cleartext Storage/Transmission of Sensitive Information",
+      "cweIds": ["CWE-311", "CWE-312", "CWE-319"],
+      "severity": "상",
+      "description": "중요정보(비밀번호, 개인정보 등)가 평문으로 저장되거나 전송되는 보안약점",
+      "diagnosisCriteria": "중요정보의 암호화 저장 및 암호화 전송(TLS) 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "// 비밀번호를 평문으로 DB에 저장\nString sql = \"INSERT INTO users (password) VALUES ('\" + password + \"')\";\n\n// HTTP로 중요정보 전송\nURL url = new URL(\"http://api.example.com/user\");",
+            "explanation": "비밀번호가 평문 저장되고, HTTP로 중요정보가 전송됨"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "// 비밀번호 해시화 저장\nString hashedPw = BCrypt.hashpw(password, BCrypt.gensalt());\npstmt.setString(1, hashedPw);\n\n// HTTPS 사용\nURL url = new URL(\"https://api.example.com/user\");",
+            "explanation": "비밀번호를 해시화하여 저장하고, HTTPS로 암호화 전송"
+          }
+        ]
+      },
+      "remediation": "1) 비밀번호는 일방향 해시(bcrypt 등)로 저장\n2) 개인정보는 양방향 암호화 (AES 등)로 저장\n3) 전송 구간 암호화(TLS/HTTPS) 적용\n4) 설정 파일의 비밀번호도 암호화",
+      "references": ["CWE-311", "CWE-312", "CWE-319"]
+    },
+    {
+      "id": "SR2-06",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "하드코드된 중요정보",
+      "nameEn": "Hard-coded Credentials",
+      "cweIds": ["CWE-798", "CWE-259"],
+      "severity": "상",
+      "description": "비밀번호, API 키 등 중요정보가 소스코드에 하드코딩되어 노출될 수 있는 보안약점",
+      "diagnosisCriteria": "소스코드에 비밀번호, 암호화 키, API 키 등이 하드코딩되어 있는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "String password = \"admin1234\";\nString apiKey = \"sk-abc123def456\";",
+            "explanation": "중요정보가 소스코드에 하드코딩"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "String password = System.getenv(\"DB_PASSWORD\");\nString apiKey = System.getenv(\"API_KEY\");",
+            "explanation": "환경변수 또는 비밀 관리 서비스에서 중요정보 로드"
+          }
+        ]
+      },
+      "remediation": "1) 환경변수 또는 비밀 관리 서비스(Vault 등) 사용\n2) 설정 파일 외부화 및 .gitignore 등록\n3) Git secrets 스캐너 CI 파이프라인에 포함",
+      "references": ["CWE-798", "CWE-259"]
+    },
+    {
+      "id": "SR2-07",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "충분하지 않은 키 길이 사용",
+      "nameEn": "Inadequate Encryption Strength",
+      "cweIds": ["CWE-326"],
+      "severity": "중",
+      "description": "암호화에 사용되는 키의 길이가 충분하지 않아 암호가 해독될 수 있는 보안약점",
+      "diagnosisCriteria": "암호화 키 길이가 권장 기준(대칭키 256비트, RSA 2048비트 이상) 미달 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "KeyGenerator keyGen = KeyGenerator.getInstance(\"AES\");\nkeyGen.init(128); // 128비트는 최소 요구사항",
+            "explanation": "짧은 키 길이로 보안 강도 부족"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "KeyGenerator keyGen = KeyGenerator.getInstance(\"AES\");\nkeyGen.init(256); // 256비트 키 사용",
+            "explanation": "충분한 키 길이(256비트)로 암호화 강도 확보"
+          }
+        ]
+      },
+      "remediation": "1) 대칭키: AES-256 (256비트) 사용\n2) RSA: 2048비트 이상 사용\n3) ECC: 256비트 이상 사용\n4) 국가정보원 암호 모듈 검증 기준 준수",
+      "references": ["CWE-326"]
+    },
+    {
+      "id": "SR2-08",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "적절하지 않은 난수값 사용",
+      "nameEn": "Use of Insufficiently Random Values",
+      "cweIds": ["CWE-330"],
+      "severity": "중",
+      "description": "예측 가능한 난수를 보안 기능에 사용하여 공격자가 다음 값을 예측할 수 있는 보안약점",
+      "diagnosisCriteria": "보안 기능에 java.util.Random 등 비보안 난수 생성기 사용 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "Random random = new Random();\nString token = String.valueOf(random.nextInt());",
+            "explanation": "java.util.Random은 예측 가능하여 보안 토큰 생성에 부적절"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "SecureRandom secureRandom = new SecureRandom();\nbyte[] tokenBytes = new byte[32];\nsecureRandom.nextBytes(tokenBytes);\nString token = Base64.getEncoder().encodeToString(tokenBytes);",
+            "explanation": "SecureRandom을 사용하여 암호학적으로 안전한 난수 생성"
+          }
+        ]
+      },
+      "remediation": "1) java.security.SecureRandom 사용\n2) 세션 ID, 토큰, 암호화 키 생성에 보안 난수 사용\n3) 시드값 하드코딩 금지",
+      "references": ["CWE-330"]
+    },
+    {
+      "id": "SR2-09",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "취약한 비밀번호 허용",
+      "nameEn": "Weak Password Requirements",
+      "cweIds": ["CWE-521"],
+      "severity": "중",
+      "description": "비밀번호 생성 시 강도 검증이 부족하여 취약한 비밀번호가 설정될 수 있는 보안약점",
+      "diagnosisCriteria": "비밀번호 복잡도 정책(길이, 문자 조합 등) 적용 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "public void setPassword(String password) {\n    this.password = hashPassword(password); // 복잡도 검증 없음\n}",
+            "explanation": "비밀번호 복잡도 검증 없이 설정 허용"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "public void setPassword(String password) {\n    if (password.length() < 8 ||\n        !password.matches(\".*[A-Z].*\") ||\n        !password.matches(\".*[a-z].*\") ||\n        !password.matches(\".*[0-9].*\") ||\n        !password.matches(\".*[!@#$%^&*].*\")) {\n        throw new IllegalArgumentException(\"비밀번호는 8자 이상, 대/소문자, 숫자, 특수문자를 포함해야 합니다.\");\n    }\n    this.password = hashPassword(password);\n}",
+            "explanation": "비밀번호 복잡도 정책 검증 후 설정"
+          }
+        ]
+      },
+      "remediation": "1) 최소 8자 이상, 대/소문자, 숫자, 특수문자 조합 요구\n2) 사전에 있는 비밀번호 차단\n3) 최근 사용한 비밀번호 재사용 금지\n4) 계정 잠금 정책 적용",
+      "references": ["CWE-521"]
+    },
+    {
+      "id": "SR2-10",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "부적절한 전자서명 확인",
+      "nameEn": "Improper Verification of Cryptographic Signature",
+      "cweIds": ["CWE-347"],
+      "severity": "상",
+      "description": "전자서명에 대한 유효성 검증이 부적절하여 무결성이 보장되지 않는 보안약점",
+      "diagnosisCriteria": "디지털 서명 검증 로직의 적절성 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "// JWT 서명 검증 없이 페이로드 사용\nString[] parts = jwt.split(\"\\\\.\");\nString payload = new String(Base64.getDecoder().decode(parts[1]));",
+            "explanation": "JWT 서명을 검증하지 않고 페이로드 데이터를 신뢰"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "// JWT 서명 검증\nClaims claims = Jwts.parserBuilder()\n    .setSigningKey(secretKey)\n    .build()\n    .parseClaimsJws(jwt)\n    .getBody();",
+            "explanation": "서명 검증을 수행한 후 페이로드 데이터 사용"
+          }
+        ]
+      },
+      "remediation": "1) 디지털 서명/인증서의 유효성을 반드시 검증\n2) JWT 사용 시 서명 검증 필수\n3) 인증서 체인 검증, 만료 확인 수행",
+      "references": ["CWE-347"]
+    },
+    {
+      "id": "SR2-11",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "충분하지 않은 인증정보 보호",
+      "nameEn": "Insufficiently Protected Credentials",
+      "cweIds": ["CWE-522"],
+      "severity": "상",
+      "description": "인증정보(비밀번호, 토큰 등)가 충분히 보호되지 않아 탈취될 수 있는 보안약점",
+      "diagnosisCriteria": "인증정보의 전송, 저장 시 보호 조치 적절성 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "Cookie cookie = new Cookie(\"sessionId\", sessionId);\nresponse.addCookie(cookie); // Secure, HttpOnly 미설정",
+            "explanation": "쿠키에 보안 속성 미설정으로 세션 탈취 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "Cookie cookie = new Cookie(\"sessionId\", sessionId);\ncookie.setSecure(true);    // HTTPS에서만 전송\ncookie.setHttpOnly(true);  // JavaScript 접근 차단\ncookie.setMaxAge(1800);    // 30분 유효\nresponse.addCookie(cookie);",
+            "explanation": "Secure, HttpOnly 속성 설정으로 쿠키 보호"
+          }
+        ]
+      },
+      "remediation": "1) 쿠키에 Secure, HttpOnly, SameSite 속성 설정\n2) 세션 타임아웃 적용\n3) 인증정보 전송 시 TLS 사용\n4) 비밀번호 해시화 저장",
+      "references": ["CWE-522"]
+    },
+    {
+      "id": "SR2-12",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "무결성 검사 없는 코드 다운로드",
+      "nameEn": "Download of Code Without Integrity Check",
+      "cweIds": ["CWE-494"],
+      "severity": "상",
+      "description": "원격에서 다운로드한 코드의 무결성을 검증하지 않고 실행하는 보안약점",
+      "diagnosisCriteria": "외부 코드/라이브러리 다운로드 시 해시/서명 검증 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "URL url = new URL(\"http://example.com/library.jar\");\nurl.openStream(); // 무결성 검증 없이 다운로드",
+            "explanation": "다운로드 코드의 무결성을 검증하지 않아 변조된 코드 실행 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "// HTTPS 사용 + 해시값 검증\nURL url = new URL(\"https://example.com/library.jar\");\nbyte[] data = url.openStream().readAllBytes();\nString hash = DigestUtils.sha256Hex(data);\nif (!expectedHash.equals(hash)) {\n    throw new SecurityException(\"Integrity check failed\");\n}",
+            "explanation": "HTTPS 사용 및 SHA-256 해시값 검증으로 무결성 보장"
+          }
+        ]
+      },
+      "remediation": "1) HTTPS를 통한 다운로드\n2) 다운로드 파일의 해시값/디지털 서명 검증\n3) 패키지 매니저의 무결성 검증 기능 활용",
+      "references": ["CWE-494"]
+    },
+    {
+      "id": "SR2-13",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "반복된 인증시도 제한 기능 부재",
+      "nameEn": "Improper Restriction of Excessive Authentication Attempts",
+      "cweIds": ["CWE-307"],
+      "severity": "상",
+      "description": "로그인 시도 횟수를 제한하지 않아 무차별 대입 공격(Brute Force)이 가능한 보안약점",
+      "diagnosisCriteria": "로그인 실패 횟수 제한 및 계정 잠금 정책 적용 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "public boolean login(String username, String password) {\n    return userService.authenticate(username, password);\n}",
+            "explanation": "로그인 시도 횟수 제한 없이 무제한 인증 시도 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "public boolean login(String username, String password) {\n    int failCount = loginAttemptService.getFailCount(username);\n    if (failCount >= 5) {\n        throw new AccountLockedException(\"계정이 잠겼습니다. 30분 후 재시도하세요.\");\n    }\n    boolean result = userService.authenticate(username, password);\n    if (!result) {\n        loginAttemptService.incrementFailCount(username);\n    } else {\n        loginAttemptService.resetFailCount(username);\n    }\n    return result;\n}",
+            "explanation": "5회 실패 시 계정 잠금으로 무차별 대입 공격 방지"
+          }
+        ]
+      },
+      "remediation": "1) 로그인 실패 횟수 제한 (5회 등)\n2) 계정 잠금 정책 적용\n3) CAPTCHA 적용\n4) 실패 시 지연 시간 증가 (Rate Limiting)",
+      "references": ["CWE-307"]
+    },
+    {
+      "id": "SR2-14",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "취약한 비밀번호 복구",
+      "nameEn": "Weak Password Recovery Mechanism",
+      "cweIds": ["CWE-640"],
+      "severity": "중",
+      "description": "비밀번호 복구 메커니즘이 취약하여 공격자가 타인의 비밀번호를 재설정할 수 있는 보안약점",
+      "diagnosisCriteria": "비밀번호 재설정 프로세스의 본인 인증 강도 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "// 보안 질문만으로 비밀번호 재설정\npublic void resetPassword(String username, String answer) {\n    if (securityQuestionService.verify(username, answer)) {\n        userService.resetPassword(username, \"tempPassword123\");\n    }\n}",
+            "explanation": "보안 질문만으로 비밀번호를 재설정하여 취약"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "// 이메일 기반 비밀번호 재설정\npublic void requestPasswordReset(String email) {\n    String token = generateSecureToken(); // 일회용, 시간 제한\n    passwordResetService.saveToken(email, token, Duration.ofMinutes(30));\n    emailService.sendResetLink(email, token);\n}",
+            "explanation": "이메일 인증 + 일회용 토큰으로 안전한 비밀번호 재설정"
+          }
+        ]
+      },
+      "remediation": "1) 이메일/SMS 기반 본인 인증 후 재설정\n2) 일회용 토큰 사용 (시간 제한)\n3) 비밀번호 재설정 후 기존 세션 무효화",
+      "references": ["CWE-640"]
+    },
+    {
+      "id": "SR2-15",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "솔트 없이 일방향 해시함수 사용",
+      "nameEn": "Use of One-Way Hash without Salt",
+      "cweIds": ["CWE-759"],
+      "severity": "상",
+      "description": "비밀번호 해시 시 솔트를 사용하지 않아 레인보우 테이블 공격에 취약한 보안약점",
+      "diagnosisCriteria": "비밀번호 해시 시 고유한 솔트 적용 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "MessageDigest md = MessageDigest.getInstance(\"SHA-256\");\nbyte[] hash = md.digest(password.getBytes());",
+            "explanation": "솔트 없이 해시하여 레인보우 테이블 공격 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "// bcrypt는 자동으로 솔트를 생성하고 포함\nString hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt(12));",
+            "explanation": "bcrypt 사용으로 자동 솔트 적용 및 키 스트레칭"
+          }
+        ]
+      },
+      "remediation": "1) bcrypt, scrypt, Argon2 등 솔트 내장 함수 사용\n2) 각 사용자마다 고유한 랜덤 솔트 생성\n3) 솔트는 최소 128비트 이상",
+      "references": ["CWE-759"]
+    },
+    {
+      "id": "SR2-16",
+      "category": { "code": "SR2", "name": "보안기능" },
+      "name": "사용자 하드디스크에 저장되는 쿠키를 통한 정보 노출",
+      "nameEn": "Sensitive Cookie in HTTPS Session Without Secure Attribute",
+      "cweIds": ["CWE-539"],
+      "severity": "중",
+      "description": "쿠키에 중요정보가 포함되어 있으나 적절한 보안 속성이 설정되지 않은 보안약점",
+      "diagnosisCriteria": "쿠키의 Secure, HttpOnly, 만료시간 설정 적절성 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "Cookie cookie = new Cookie(\"userInfo\", sensitiveData);\ncookie.setMaxAge(60 * 60 * 24 * 365); // 1년\nresponse.addCookie(cookie);",
+            "explanation": "중요정보가 장기간 쿠키에 저장되고 보안 속성 미설정"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "Cookie cookie = new Cookie(\"sessionId\", sessionId);\ncookie.setSecure(true);\ncookie.setHttpOnly(true);\ncookie.setMaxAge(-1); // 세션 쿠키 (브라우저 종료 시 삭제)\ncookie.setPath(\"/\");\nresponse.addCookie(cookie);",
+            "explanation": "보안 속성 설정 및 세션 쿠키로 설정"
+          }
+        ]
+      },
+      "remediation": "1) 쿠키에 중요정보 저장 금지\n2) Secure, HttpOnly 속성 설정\n3) 적절한 만료 시간 설정\n4) 세션 ID만 쿠키에 저장",
+      "references": ["CWE-539"]
+    },
+    {
+      "id": "SR3-01",
+      "category": { "code": "SR3", "name": "시간 및 상태" },
+      "name": "경쟁조건: 검사 시점과 사용 시점(TOCTOU)",
+      "nameEn": "Time-of-Check Time-of-Use Race Condition",
+      "cweIds": ["CWE-367"],
+      "severity": "중",
+      "description": "자원의 검사 시점과 사용 시점 사이에 상태가 변경되어 보안 검사가 우회될 수 있는 보안약점",
+      "diagnosisCriteria": "파일 존재 확인 후 접근, 권한 확인 후 작업 등의 TOCTOU 패턴 존재 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "File file = new File(path);\nif (file.exists()) {\n    // 이 사이에 파일이 변경/삭제될 수 있음\n    FileInputStream fis = new FileInputStream(file);\n}",
+            "explanation": "파일 존재 확인과 사용 사이에 파일 상태 변경 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "try {\n    FileInputStream fis = new FileInputStream(path);\n    // 파일 사용\n} catch (FileNotFoundException e) {\n    // 파일이 없는 경우 처리\n}",
+            "explanation": "예외 처리로 원자적 접근 수행"
+          }
+        ]
+      },
+      "remediation": "1) 검사와 사용을 원자적 연산으로 수행\n2) 동기화 메커니즘(synchronized, Lock) 적용\n3) 파일 잠금(File Lock) 사용",
+      "references": ["CWE-367"]
+    },
+    {
+      "id": "SR3-02",
+      "category": { "code": "SR3", "name": "시간 및 상태" },
+      "name": "종료되지 않는 반복문 또는 재귀함수",
+      "nameEn": "Uncontrolled Recursion / Infinite Loop",
+      "cweIds": ["CWE-835", "CWE-674"],
+      "severity": "중",
+      "description": "반복문이나 재귀함수의 종료 조건이 부적절하여 무한 루프가 발생할 수 있는 보안약점",
+      "diagnosisCriteria": "반복문의 종료 조건과 재귀함수의 기저 사례(base case) 적절성 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "public int factorial(int n) {\n    return n * factorial(n - 1); // 기저 사례 없음\n}",
+            "explanation": "재귀 종료 조건이 없어 스택 오버플로우 발생"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "public int factorial(int n) {\n    if (n < 0) throw new IllegalArgumentException(\"Negative input\");\n    if (n <= 1) return 1; // 기저 사례\n    return n * factorial(n - 1);\n}",
+            "explanation": "기저 사례와 입력값 검증으로 안전한 재귀"
+          }
+        ]
+      },
+      "remediation": "1) 재귀함수에 반드시 기저 사례(base case) 포함\n2) 재귀 깊이 제한 적용\n3) 반복문에 명확한 종료 조건 설정\n4) 가능하면 반복문으로 변환",
+      "references": ["CWE-835", "CWE-674"]
+    },
+    {
+      "id": "SR4-01",
+      "category": { "code": "SR4", "name": "에러처리" },
+      "name": "오류 메시지 정보노출",
+      "nameEn": "Information Exposure Through an Error Message",
+      "cweIds": ["CWE-209"],
+      "severity": "중",
+      "description": "오류 메시지에 시스템 내부 정보(스택 트레이스, DB 정보 등)가 포함되어 공격에 활용될 수 있는 보안약점",
+      "diagnosisCriteria": "사용자에게 보여지는 에러 메시지에 시스템 정보 포함 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "try {\n    // 작업 수행\n} catch (Exception e) {\n    response.getWriter().println(e.getMessage()); // 스택 트레이스 노출\n    e.printStackTrace(response.getWriter());\n}",
+            "explanation": "상세한 예외 정보를 사용자에게 노출"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "try {\n    // 작업 수행\n} catch (Exception e) {\n    logger.error(\"Operation failed\", e); // 서버 로그에 기록\n    response.getWriter().println(\"처리 중 오류가 발생했습니다.\"); // 일반적 메시지\n}",
+            "explanation": "상세 에러는 서버 로그에, 사용자에게는 일반적 메시지 표시"
+          }
+        ]
+      },
+      "remediation": "1) 사용자에게 일반적인 에러 메시지만 표시\n2) 상세 에러 정보는 서버 로그에 기록\n3) 운영 환경에서 스택 트레이스 출력 비활성화",
+      "references": ["CWE-209"]
+    },
+    {
+      "id": "SR4-02",
+      "category": { "code": "SR4", "name": "에러처리" },
+      "name": "오류 상황 대응 부재",
+      "nameEn": "Improper Check or Handling of Exceptional Conditions",
+      "cweIds": ["CWE-390", "CWE-754"],
+      "severity": "중",
+      "description": "오류 상황을 적절히 처리하지 않아 프로그램이 비정상 동작할 수 있는 보안약점",
+      "diagnosisCriteria": "예외 처리 블록이 비어있거나 부적절한 처리를 하는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "try {\n    dbConnection.execute(query);\n} catch (SQLException e) {\n    // 아무 처리도 하지 않음 (빈 catch 블록)\n}",
+            "explanation": "예외를 무시하여 DB 오류가 탐지되지 않음"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "try {\n    dbConnection.execute(query);\n} catch (SQLException e) {\n    logger.error(\"Database operation failed\", e);\n    throw new ServiceException(\"데이터 처리 중 오류가 발생했습니다.\", e);\n}",
+            "explanation": "예외 로깅 및 적절한 상위 예외로 변환하여 처리"
+          }
+        ]
+      },
+      "remediation": "1) 빈 catch 블록 사용 금지\n2) 예외 발생 시 적절한 로깅\n3) 비즈니스 예외로 변환하여 상위 호출자에게 전달\n4) 리소스 정리(finally 블록) 수행",
+      "references": ["CWE-390", "CWE-754"]
+    },
+    {
+      "id": "SR4-03",
+      "category": { "code": "SR4", "name": "에러처리" },
+      "name": "부적절한 예외 처리",
+      "nameEn": "Improper Handling of Exceptional Conditions",
+      "cweIds": ["CWE-755"],
+      "severity": "중",
+      "description": "광범위한 예외를 처리하여 특정 예외에 대한 적절한 대응이 이루어지지 않는 보안약점",
+      "diagnosisCriteria": "catch(Exception e)와 같은 광범위한 예외 처리 사용 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "try {\n    // 여러 작업 수행\n} catch (Exception e) {\n    return defaultValue; // 모든 예외를 동일하게 처리\n}",
+            "explanation": "모든 예외를 하나로 처리하여 보안 예외도 무시될 수 있음"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "try {\n    // 여러 작업 수행\n} catch (SecurityException e) {\n    logger.error(\"Security violation\", e);\n    throw e; // 보안 예외는 반드시 전파\n} catch (IOException e) {\n    logger.warn(\"IO error, using fallback\", e);\n    return fallbackValue;\n}",
+            "explanation": "예외 유형별로 적절히 분리 처리"
+          }
+        ]
+      },
+      "remediation": "1) 예외를 구체적인 타입별로 분리 처리\n2) 보안 관련 예외는 반드시 전파\n3) 최상위 예외(Exception) catch는 최후의 수단으로만 사용",
+      "references": ["CWE-755"]
+    },
+    {
+      "id": "SR5-01",
+      "category": { "code": "SR5", "name": "코드오류" },
+      "name": "Null Pointer 역참조",
+      "nameEn": "NULL Pointer Dereference",
+      "cweIds": ["CWE-476"],
+      "severity": "중",
+      "description": "NULL일 수 있는 객체를 검증 없이 사용하여 NullPointerException이 발생할 수 있는 보안약점",
+      "diagnosisCriteria": "NULL 가능 객체의 사용 전 NULL 체크 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "String value = request.getParameter(\"key\");\nint length = value.length(); // value가 null일 수 있음",
+            "explanation": "NULL 체크 없이 메소드 호출하여 NPE 발생 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "String value = request.getParameter(\"key\");\nif (value != null) {\n    int length = value.length();\n}\n// 또는 Optional 사용\nOptional.ofNullable(value).ifPresent(v -> process(v));",
+            "explanation": "NULL 체크 또는 Optional 사용으로 안전한 접근"
+          }
+        ]
+      },
+      "remediation": "1) NULL 가능 객체는 사용 전 반드시 NULL 체크\n2) Optional 활용\n3) Objects.requireNonNull() 사용\n4) @NonNull 어노테이션 활용",
+      "references": ["CWE-476"]
+    },
+    {
+      "id": "SR5-02",
+      "category": { "code": "SR5", "name": "코드오류" },
+      "name": "부적절한 자원 해제",
+      "nameEn": "Improper Resource Shutdown or Release",
+      "cweIds": ["CWE-404"],
+      "severity": "중",
+      "description": "사용한 자원(파일, DB 연결, 소켓 등)을 적절히 해제하지 않아 자원 누수가 발생하는 보안약점",
+      "diagnosisCriteria": "스트림, 연결 등 자원의 finally 또는 try-with-resources 해제 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "FileInputStream fis = new FileInputStream(\"file.txt\");\nbyte[] data = fis.readAllBytes();\n// fis.close() 호출 누락 - 예외 발생 시 자원 누수",
+            "explanation": "자원 해제를 보장하지 않아 자원 누수 발생"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "try (FileInputStream fis = new FileInputStream(\"file.txt\")) {\n    byte[] data = fis.readAllBytes();\n} // try-with-resources로 자동 해제",
+            "explanation": "try-with-resources로 자원 자동 해제 보장"
+          }
+        ]
+      },
+      "remediation": "1) try-with-resources 문 사용 (Java 7+)\n2) finally 블록에서 자원 해제\n3) 커넥션 풀 사용 시 반환 보장",
+      "references": ["CWE-404"]
+    },
+    {
+      "id": "SR5-03",
+      "category": { "code": "SR5", "name": "코드오류" },
+      "name": "해제된 자원 사용",
+      "nameEn": "Use After Free",
+      "cweIds": ["CWE-416"],
+      "severity": "상",
+      "description": "이미 해제된 자원을 다시 사용하여 비정상 동작이 발생할 수 있는 보안약점",
+      "diagnosisCriteria": "자원 해제 후 해당 자원을 다시 참조하는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "c",
+            "code": "char *ptr = malloc(256);\nfree(ptr);\nstrcpy(ptr, data); // 해제된 메모리 사용",
+            "explanation": "free() 후 포인터를 계속 사용하여 use-after-free 취약점"
+          }
+        ],
+        "secure": [
+          {
+            "language": "c",
+            "code": "char *ptr = malloc(256);\nfree(ptr);\nptr = NULL; // 해제 후 NULL로 설정\n// 이후 사용 시 NULL 체크로 방어",
+            "explanation": "해제 후 포인터를 NULL로 설정하여 재사용 방지"
+          }
+        ]
+      },
+      "remediation": "1) 자원 해제 후 참조를 NULL로 설정\n2) 자원 사용 전 유효성 검증\n3) 스마트 포인터 사용 (C++)\n4) 메모리 안전 언어 사용 권장",
+      "references": ["CWE-416"]
+    },
+    {
+      "id": "SR5-04",
+      "category": { "code": "SR5", "name": "코드오류" },
+      "name": "초기화되지 않은 변수 사용",
+      "nameEn": "Use of Uninitialized Variable",
+      "cweIds": ["CWE-457"],
+      "severity": "중",
+      "description": "변수를 초기화하지 않고 사용하여 예측 불가능한 동작이 발생할 수 있는 보안약점",
+      "diagnosisCriteria": "변수 선언 후 초기화 없이 사용되는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "c",
+            "code": "int result;\nif (condition) {\n    result = compute();\n}\nreturn result; // condition이 false면 초기화되지 않은 값 반환",
+            "explanation": "조건에 따라 초기화되지 않은 변수가 사용될 수 있음"
+          }
+        ],
+        "secure": [
+          {
+            "language": "c",
+            "code": "int result = 0; // 기본값으로 초기화\nif (condition) {\n    result = compute();\n}\nreturn result;",
+            "explanation": "변수 선언 시 기본값으로 초기화"
+          }
+        ]
+      },
+      "remediation": "1) 변수 선언 시 반드시 초기화\n2) 모든 분기에서 변수 할당 보장\n3) 컴파일러 경고 옵션 활성화",
+      "references": ["CWE-457"]
+    },
+    {
+      "id": "SR5-05",
+      "category": { "code": "SR5", "name": "코드오류" },
+      "name": "신뢰할 수 없는 데이터의 역직렬화",
+      "nameEn": "Deserialization of Untrusted Data",
+      "cweIds": ["CWE-502"],
+      "severity": "상",
+      "description": "신뢰할 수 없는 데이터를 역직렬화하여 원격 코드 실행 등의 공격이 가능한 보안약점",
+      "diagnosisCriteria": "외부 입력 데이터의 역직렬화 시 타입 제한/검증 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "ObjectInputStream ois = new ObjectInputStream(request.getInputStream());\nObject obj = ois.readObject(); // 임의 객체 역직렬화",
+            "explanation": "신뢰할 수 없는 데이터를 제한 없이 역직렬화"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "// JSON 기반 직렬화 사용\nObjectMapper mapper = new ObjectMapper();\nmapper.activateDefaultTyping(ptv, DefaultTyping.NON_FINAL);\nUserData data = mapper.readValue(input, UserData.class);\n\n// 또는 역직렬화 필터 적용 (Java 9+)\nObjectInputFilter filter = ObjectInputFilter.Config.createFilter(\"com.app.model.*;!*\");\nois.setObjectInputFilter(filter);",
+            "explanation": "JSON 직렬화 또는 역직렬화 필터로 허용 타입 제한"
+          }
+        ]
+      },
+      "remediation": "1) Java 직렬화 대신 JSON 등 안전한 형식 사용\n2) 역직렬화 시 허용 클래스 화이트리스트 적용\n3) ObjectInputFilter 적용 (Java 9+)\n4) 외부 입력 데이터의 직접 역직렬화 금지",
+      "references": ["CWE-502"]
+    },
+    {
+      "id": "SR6-01",
+      "category": { "code": "SR6", "name": "캡슐화" },
+      "name": "잘못된 세션에 의한 데이터 정보노출",
+      "nameEn": "Data Information Exposure Through Wrong Session",
+      "cweIds": ["CWE-488"],
+      "severity": "상",
+      "description": "다중 스레드 환경에서 세션 데이터가 다른 사용자에게 노출될 수 있는 보안약점",
+      "diagnosisCriteria": "멀티스레드 환경에서 사용자별 데이터 격리 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "public class UserController {\n    private String currentUser; // 인스턴스 변수로 사용자 정보 저장\n    \n    @GetMapping(\"/profile\")\n    public String profile() {\n        return getProfile(currentUser); // 다른 요청의 사용자 정보 노출 가능\n    }\n}",
+            "explanation": "싱글톤 컨트롤러의 인스턴스 변수에 사용자 정보 저장 시 데이터 혼선"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "public class UserController {\n    @GetMapping(\"/profile\")\n    public String profile(HttpSession session) {\n        String currentUser = (String) session.getAttribute(\"user\");\n        return getProfile(currentUser);\n    }\n}",
+            "explanation": "세션에서 사용자 정보를 가져와 요청별 격리 보장"
+          }
+        ]
+      },
+      "remediation": "1) 싱글톤 빈에 사용자별 상태 저장 금지\n2) 세션 또는 요청 스코프 사용\n3) ThreadLocal 사용 시 요청 완료 후 정리",
+      "references": ["CWE-488"]
+    },
+    {
+      "id": "SR6-02",
+      "category": { "code": "SR6", "name": "캡슐화" },
+      "name": "제거되지 않고 남은 디버그 코드",
+      "nameEn": "Leftover Debug Code",
+      "cweIds": ["CWE-489"],
+      "severity": "중",
+      "description": "디버깅 목적으로 작성된 코드가 제거되지 않고 배포되어 정보 노출 등의 위험이 있는 보안약점",
+      "diagnosisCriteria": "운영 코드에 디버그용 코드(디버그 플래그, 테스트 계정 등)가 존재하는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "if (DEBUG_MODE) {\n    System.out.println(\"User password: \" + password);\n    System.out.println(\"DB query: \" + sqlQuery);\n}",
+            "explanation": "디버그 코드가 운영 환경에서 활성화되면 중요정보 노출"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "// 디버그 코드 제거 후 적절한 로깅 사용\nlogger.debug(\"User login attempt: {}\", username);\n// 비밀번호 등 중요정보는 로깅하지 않음",
+            "explanation": "디버그 코드 제거 및 로깅 프레임워크 사용"
+          }
+        ]
+      },
+      "remediation": "1) 배포 전 디버그 코드 제거\n2) 로깅 프레임워크 사용 (로그 레벨 관리)\n3) CI/CD 파이프라인에서 디버그 코드 탐지\n4) 코드 리뷰 시 디버그 코드 점검",
+      "references": ["CWE-489"]
+    },
+    {
+      "id": "SR6-03",
+      "category": { "code": "SR6", "name": "캡슐화" },
+      "name": "시스템 데이터 정보노출",
+      "nameEn": "Exposure of System Data to an Unauthorized Control Sphere",
+      "cweIds": ["CWE-497"],
+      "severity": "중",
+      "description": "시스템 내부 정보(서버 버전, 디렉토리 구조 등)가 외부에 노출되는 보안약점",
+      "diagnosisCriteria": "응답 헤더, 에러 페이지 등에서 시스템 정보 노출 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "response.setHeader(\"Server\", \"Apache/2.4.41\");\nresponse.setHeader(\"X-Powered-By\", \"Spring Boot 3.0\");",
+            "explanation": "서버 소프트웨어 버전 정보가 HTTP 헤더를 통해 노출"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "// Spring Boot에서 서버 헤더 제거\nserver.server-header=\nserver.error.include-stacktrace=never",
+            "explanation": "서버 정보 헤더 제거 및 에러 스택트레이스 비노출"
+          }
+        ]
+      },
+      "remediation": "1) 응답 헤더에서 서버/프레임워크 정보 제거\n2) 커스텀 에러 페이지 사용\n3) 디렉토리 리스팅 비활성화\n4) 불필요한 HTTP 메소드 차단",
+      "references": ["CWE-497"]
+    },
+    {
+      "id": "SR6-04",
+      "category": { "code": "SR6", "name": "캡슐화" },
+      "name": "Public 메소드로부터 반환된 Private 배열",
+      "nameEn": "Exposure of Private Data Through Public Method",
+      "cweIds": ["CWE-495"],
+      "severity": "중",
+      "description": "Private 배열을 Public 메소드에서 직접 반환하여 외부에서 내부 데이터를 수정할 수 있는 보안약점",
+      "diagnosisCriteria": "Private 필드의 배열/컬렉션이 복제 없이 직접 반환되는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "public class Config {\n    private String[] allowedHosts;\n    public String[] getAllowedHosts() {\n        return allowedHosts; // 내부 배열 직접 반환\n    }\n}",
+            "explanation": "내부 배열의 참조가 외부에 노출되어 외부에서 수정 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "public class Config {\n    private String[] allowedHosts;\n    public String[] getAllowedHosts() {\n        return allowedHosts.clone(); // 복제본 반환\n    }\n}",
+            "explanation": "배열의 복제본을 반환하여 내부 데이터 보호"
+          }
+        ]
+      },
+      "remediation": "1) 배열/컬렉션 반환 시 복제본(clone, copy) 반환\n2) Collections.unmodifiableList() 등 불변 래퍼 사용\n3) 방어적 복사(Defensive Copy) 적용",
+      "references": ["CWE-495"]
+    },
+    {
+      "id": "SR6-05",
+      "category": { "code": "SR6", "name": "캡슐화" },
+      "name": "Private 배열에 Public 데이터 할당",
+      "nameEn": "Store of Private Data into Public Field",
+      "cweIds": ["CWE-496"],
+      "severity": "중",
+      "description": "외부에서 전달된 배열을 Private 필드에 직접 할당하여 외부에서 내부 데이터를 조작할 수 있는 보안약점",
+      "diagnosisCriteria": "외부 파라미터의 배열/컬렉션이 복제 없이 Private 필드에 직접 할당되는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "public class Config {\n    private String[] allowedHosts;\n    public void setAllowedHosts(String[] hosts) {\n        this.allowedHosts = hosts; // 외부 배열 직접 할당\n    }\n}",
+            "explanation": "외부 배열의 참조를 직접 저장하여 외부에서 내부 상태 변경 가능"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "public class Config {\n    private String[] allowedHosts;\n    public void setAllowedHosts(String[] hosts) {\n        this.allowedHosts = hosts.clone(); // 복제본 저장\n    }\n}",
+            "explanation": "배열의 복제본을 저장하여 외부 참조 차단"
+          }
+        ]
+      },
+      "remediation": "1) 외부 배열/컬렉션 할당 시 복제본 저장\n2) 방어적 복사(Defensive Copy) 적용\n3) 불변 객체 사용 권장",
+      "references": ["CWE-496"]
+    },
+    {
+      "id": "SR7-01",
+      "category": { "code": "SR7", "name": "API 오용" },
+      "name": "DNS lookup에 의존한 보안결정",
+      "nameEn": "Reliance on DNS Lookups in a Security Decision",
+      "cweIds": ["CWE-350"],
+      "severity": "중",
+      "description": "DNS 조회 결과를 보안 결정에 사용하여 DNS 스푸핑 공격에 취약한 보안약점",
+      "diagnosisCriteria": "보안 결정(인증, 인가 등)에 DNS 역방향 조회 결과를 사용하는지 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "String hostname = InetAddress.getByName(clientIp).getHostName();\nif (hostname.endsWith(\".trusted.com\")) {\n    grantAccess(); // DNS lookup 결과로 접근 허용\n}",
+            "explanation": "DNS 스푸핑으로 호스트명이 위조될 수 있어 신뢰할 수 없음"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "// IP 주소 기반 접근 제어\nString clientIp = request.getRemoteAddr();\nList<String> allowedIps = loadAllowedIps();\nif (allowedIps.contains(clientIp)) {\n    grantAccess();\n}",
+            "explanation": "DNS 대신 IP 주소를 직접 사용하여 접근 제어"
+          }
+        ]
+      },
+      "remediation": "1) DNS 조회 결과 대신 IP 주소를 직접 사용\n2) DNS 기반 인증을 IP 기반으로 대체\n3) mTLS 등 인증서 기반 인증 사용",
+      "references": ["CWE-350"]
+    },
+    {
+      "id": "SR7-02",
+      "category": { "code": "SR7", "name": "API 오용" },
+      "name": "취약한 API 사용",
+      "nameEn": "Use of Potentially Dangerous Function",
+      "cweIds": ["CWE-676"],
+      "severity": "중",
+      "description": "보안상 취약한 것으로 알려진 함수/API를 사용하는 보안약점",
+      "diagnosisCriteria": "gets(), strcpy(), sprintf() 등 취약 함수 사용 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "c",
+            "code": "char buffer[256];\ngets(buffer); // 버퍼 오버플로우 가능\nsprintf(output, \"%s\", userInput); // 크기 제한 없음",
+            "explanation": "gets(), sprintf() 등 크기 제한이 없는 취약 함수 사용"
+          }
+        ],
+        "secure": [
+          {
+            "language": "c",
+            "code": "char buffer[256];\nfgets(buffer, sizeof(buffer), stdin); // 크기 제한\nsnprintf(output, sizeof(output), \"%s\", userInput); // 크기 제한",
+            "explanation": "fgets(), snprintf() 등 크기를 제한하는 안전한 함수 사용"
+          }
+        ]
+      },
+      "remediation": "1) 취약 함수 대신 안전한 대체 함수 사용\n2) gets() → fgets(), strcpy() → strncpy(), sprintf() → snprintf()\n3) 보안 코딩 가이드라인의 금지 함수 목록 참조",
+      "references": ["CWE-676"]
+    },
+    {
+      "id": "SR7-03",
+      "category": { "code": "SR7", "name": "API 오용" },
+      "name": "부적절한 직렬화",
+      "nameEn": "Deserialization of Untrusted Data via API",
+      "cweIds": ["CWE-502"],
+      "severity": "상",
+      "description": "API를 통해 수신된 데이터의 역직렬화 시 적절한 검증 없이 처리하는 보안약점",
+      "diagnosisCriteria": "REST API 등에서 수신 데이터의 역직렬화 시 타입/크기 제한 여부 확인",
+      "codeExamples": {
+        "vulnerable": [
+          {
+            "language": "java",
+            "code": "@PostMapping(\"/api/data\")\npublic void processData(@RequestBody Object data) {\n    // Object 타입으로 수신 - 어떤 타입이든 역직렬화\n}",
+            "explanation": "Object 타입으로 수신하여 임의 타입의 역직렬화 허용"
+          }
+        ],
+        "secure": [
+          {
+            "language": "java",
+            "code": "@PostMapping(\"/api/data\")\npublic void processData(@RequestBody @Valid UserDataDto data) {\n    // 명확한 DTO 타입으로 수신 + 유효성 검증\n}",
+            "explanation": "구체적인 DTO 타입으로 수신하고 @Valid로 유효성 검증"
+          }
+        ]
+      },
+      "remediation": "1) 구체적인 DTO 타입으로 역직렬화\n2) @Valid 등으로 입력값 유효성 검증\n3) 역직렬화 시 허용 타입 제한\n4) 최대 크기 제한 적용",
+      "references": ["CWE-502"]
+    }
+  ]
+}

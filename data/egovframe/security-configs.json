@@ -1,0 +1,90 @@
+{
+  "standard": "eGovFrame Security Configuration Guide",
+  "version": "4.2",
+  "items": [
+    {
+      "id": "EGF-01",
+      "topic": "authentication",
+      "title": "사용자 인증 설정",
+      "description": "전자정부 프레임워크에서의 Spring Security 기반 사용자 인증 설정 가이드",
+      "xmlConfig": "<beans:beans xmlns=\"http://www.springframework.org/schema/security\">\n  <http auto-config=\"false\" use-expressions=\"true\">\n    <intercept-url pattern=\"/admin/**\" access=\"hasRole('ADMIN')\" />\n    <intercept-url pattern=\"/user/**\" access=\"isAuthenticated()\" />\n    <intercept-url pattern=\"/**\" access=\"permitAll\" />\n    <form-login login-page=\"/login\"\n                authentication-failure-url=\"/login?error=true\"\n                default-target-url=\"/main\" />\n    <logout logout-url=\"/logout\" logout-success-url=\"/login\" />\n    <session-management>\n      <concurrency-control max-sessions=\"1\" error-if-maximum-exceeded=\"true\" />\n    </session-management>\n    <csrf />\n  </http>\n</beans:beans>",
+      "javaConfig": "@Configuration\n@EnableWebSecurity\npublic class SecurityConfig {\n    @Bean\n    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        http\n            .authorizeHttpRequests(auth -> auth\n                .requestMatchers(\"/admin/**\").hasRole(\"ADMIN\")\n                .requestMatchers(\"/user/**\").authenticated()\n                .anyRequest().permitAll())\n            .formLogin(form -> form\n                .loginPage(\"/login\")\n                .failureUrl(\"/login?error=true\")\n                .defaultSuccessUrl(\"/main\"))\n            .logout(logout -> logout\n                .logoutUrl(\"/logout\")\n                .logoutSuccessUrl(\"/login\"))\n            .sessionManagement(session -> session\n                .maximumSessions(1)\n                .maxSessionsPreventsLogin(true))\n            .csrf(Customizer.withDefaults());\n        return http.build();\n    }\n}",
+      "notes": [
+        "CSRF 보호는 반드시 활성화 (csrf() 설정)",
+        "세션 동시 접속 제한 설정 권장",
+        "로그인 실패 시 상세 에러 메시지 노출 금지"
+      ]
+    },
+    {
+      "id": "EGF-02",
+      "topic": "xss-prevention",
+      "title": "XSS 방지 설정",
+      "description": "전자정부 프레임워크에서의 XSS(크로스사이트 스크립팅) 방지를 위한 설정 가이드",
+      "xmlConfig": "<filter>\n  <filter-name>XSSFilter</filter-name>\n  <filter-class>org.apache.catalina.filters.HttpHeaderSecurityFilter</filter-class>\n  <init-param>\n    <param-name>xssProtectionEnabled</param-name>\n    <param-value>true</param-value>\n  </init-param>\n</filter>\n<filter-mapping>\n  <filter-name>XSSFilter</filter-name>\n  <url-pattern>/*</url-pattern>\n</filter-mapping>",
+      "javaConfig": "@Bean\npublic FilterRegistrationBean<XssEscapeServletFilter> xssFilter() {\n    FilterRegistrationBean<XssEscapeServletFilter> bean = new FilterRegistrationBean<>();\n    bean.setFilter(new XssEscapeServletFilter());\n    bean.addUrlPatterns(\"/*\");\n    return bean;\n}\n\n// Security 헤더 설정\n@Bean\npublic SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {\n    http.headers(headers -> headers\n        .xssProtection(xss -> xss.headerValue(XXssProtectionHeaderWriter.HeaderValue.ENABLED_MODE_BLOCK))\n        .contentSecurityPolicy(csp -> csp.policyDirectives(\"script-src 'self'\"))\n    );\n    return http.build();\n}",
+      "notes": [
+        "lucy-xss-servlet-filter 또는 OWASP ESAPI 라이브러리 사용 권장",
+        "Content-Security-Policy 헤더 설정",
+        "X-XSS-Protection 헤더 활성화",
+        "입력값은 서버 측에서 반드시 이스케이프 처리"
+      ]
+    },
+    {
+      "id": "EGF-03",
+      "topic": "sql-injection",
+      "title": "SQL Injection 방지 설정",
+      "description": "전자정부 프레임워크에서의 SQL Injection 방지를 위한 iBatis/MyBatis 설정 가이드",
+      "xmlConfig": "<!-- MyBatis 매퍼에서 #{} 사용 (PreparedStatement) -->\n<select id=\"selectUser\" parameterType=\"string\" resultType=\"User\">\n  SELECT * FROM users WHERE id = #{userId}\n</select>\n\n<!-- 취약: ${} 사용 금지 (문자열 치환) -->\n<!-- SELECT * FROM users WHERE id = '${userId}' -->",
+      "javaConfig": "// Spring Data JPA 사용 시\n@Query(\"SELECT u FROM User u WHERE u.name = :name\")\nList<User> findByName(@Param(\"name\") String name);\n\n// MyBatis 어노테이션\n@Select(\"SELECT * FROM users WHERE id = #{userId}\")\nUser selectUser(@Param(\"userId\") String userId);",
+      "notes": [
+        "MyBatis에서 반드시 #{} (PreparedStatement) 사용, ${} (문자열치환) 사용 금지",
+        "동적 쿼리 작성 시에도 #{} 파라미터 바인딩 사용",
+        "ORDER BY, 테이블명 등 ${} 불가피 시 화이트리스트 검증 필수",
+        "eGovFrame의 EgovComAbstractDAO 활용 시에도 동일 원칙 적용"
+      ]
+    },
+    {
+      "id": "EGF-04",
+      "topic": "file-upload",
+      "title": "파일 업로드 보안 설정",
+      "description": "전자정부 프레임워크에서의 안전한 파일 업로드를 위한 설정 가이드",
+      "xmlConfig": "<!-- globals.properties -->\nGlobals.fileStorePath=/app/upload/\nGlobals.addedOptions=allowedExtensions=jpg,png,pdf,hwp,xlsx\nGlobals.maxUploadSize=10485760\n\n<!-- file upload 설정 -->\n<bean id=\"multipartResolver\" class=\"org.springframework.web.multipart.support.StandardServletMultipartResolver\">\n</bean>",
+      "javaConfig": "@Configuration\npublic class FileUploadConfig {\n    private static final List<String> ALLOWED_EXTENSIONS = List.of(\"jpg\", \"png\", \"pdf\", \"hwp\", \"xlsx\");\n    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB\n    \n    public void validateFile(MultipartFile file) {\n        String ext = getExtension(file.getOriginalFilename()).toLowerCase();\n        if (!ALLOWED_EXTENSIONS.contains(ext)) {\n            throw new SecurityException(\"허용되지 않는 파일 형식: \" + ext);\n        }\n        if (file.getSize() > MAX_FILE_SIZE) {\n            throw new SecurityException(\"파일 크기 초과\");\n        }\n        // 파일명을 UUID로 변경\n        String safeName = UUID.randomUUID() + \".\" + ext;\n    }\n}",
+      "notes": [
+        "업로드 파일 확장자를 화이트리스트로 제한",
+        "파일 크기 제한 설정",
+        "업로드 파일명을 UUID 등으로 변경",
+        "업로드 디렉토리의 실행 권한 제거",
+        "Content-Type 검증 수행"
+      ]
+    },
+    {
+      "id": "EGF-05",
+      "topic": "session-management",
+      "title": "세션 관리 보안 설정",
+      "description": "전자정부 프레임워크에서의 세션 보안 관리 설정 가이드",
+      "xmlConfig": "<!-- web.xml 세션 타임아웃 설정 -->\n<session-config>\n  <session-timeout>30</session-timeout>\n  <cookie-config>\n    <http-only>true</http-only>\n    <secure>true</secure>\n  </cookie-config>\n  <tracking-mode>COOKIE</tracking-mode>\n</session-config>",
+      "javaConfig": "@Configuration\npublic class SessionConfig {\n    @Bean\n    public ServletContextInitializer servletContextInitializer() {\n        return servletContext -> {\n            servletContext.getSessionCookieConfig().setHttpOnly(true);\n            servletContext.getSessionCookieConfig().setSecure(true);\n            servletContext.getSessionCookieConfig().setMaxAge(1800);\n        };\n    }\n}\n\n// application.properties\n// server.servlet.session.timeout=30m\n// server.servlet.session.cookie.http-only=true\n// server.servlet.session.cookie.secure=true",
+      "notes": [
+        "세션 타임아웃: 30분 이내 설정 권장",
+        "쿠키에 HttpOnly, Secure 플래그 필수",
+        "세션 ID는 로그인 성공 후 재생성",
+        "URL 기반 세션 전달 금지 (COOKIE 모드만 사용)"
+      ]
+    },
+    {
+      "id": "EGF-06",
+      "topic": "error-handling",
+      "title": "에러 처리 보안 설정",
+      "description": "전자정부 프레임워크에서의 안전한 에러 처리를 위한 설정 가이드",
+      "xmlConfig": "<!-- web.xml 에러 페이지 설정 -->\n<error-page>\n  <error-code>404</error-code>\n  <location>/WEB-INF/views/error/404.jsp</location>\n</error-page>\n<error-page>\n  <error-code>500</error-code>\n  <location>/WEB-INF/views/error/500.jsp</location>\n</error-page>\n<error-page>\n  <exception-type>java.lang.Exception</exception-type>\n  <location>/WEB-INF/views/error/error.jsp</location>\n</error-page>",
+      "javaConfig": "@ControllerAdvice\npublic class GlobalExceptionHandler {\n    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);\n    \n    @ExceptionHandler(Exception.class)\n    public ModelAndView handleException(Exception e, HttpServletRequest request) {\n        logger.error(\"Error occurred at {}: {}\", request.getRequestURI(), e.getMessage(), e);\n        ModelAndView mav = new ModelAndView(\"error/error\");\n        mav.addObject(\"message\", \"처리 중 오류가 발생했습니다.\");\n        // 절대 상세 에러 정보를 사용자에게 노출하지 않음\n        return mav;\n    }\n}\n\n// application.properties\n// server.error.include-stacktrace=never\n// server.error.include-message=never",
+      "notes": [
+        "운영 환경에서 스택 트레이스 노출 금지",
+        "커스텀 에러 페이지 사용 (기본 에러 페이지 비활성화)",
+        "에러 상세 정보는 서버 로그에만 기록",
+        "사용자에게는 일반적인 에러 메시지만 표시"
+      ]
+    }
+  ]
+}

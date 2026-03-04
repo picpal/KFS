@@ -1,0 +1,123 @@
+{
+  "standard": "모바일 전자정부 서비스 앱 소스코드 검증 가이드라인",
+  "version": "2023",
+  "items": [
+    {
+      "id": "ME-01",
+      "category": "입력값 검증",
+      "title": "입력값 유효성 검증",
+      "description": "모바일 앱에서 사용자 입력값에 대한 유효성 검증을 수행해야 한다.",
+      "checkPoints": [
+        "서버 측에서 입력값 유효성 검증을 수행하는가?",
+        "클라이언트 측 검증만으로 의존하지 않는가?",
+        "특수문자 필터링이 적용되어 있는가?"
+      ],
+      "vulnerabilityType": "입력데이터 검증 및 표현",
+      "relatedCWE": ["CWE-20", "CWE-89", "CWE-79"],
+      "remediation": "서버 측에서 반드시 입력값 검증을 수행하고, 화이트리스트 기반 필터링 적용"
+    },
+    {
+      "id": "ME-02",
+      "category": "인증 및 세션관리",
+      "title": "안전한 인증 처리",
+      "description": "모바일 앱에서 사용자 인증을 안전하게 처리해야 한다.",
+      "checkPoints": [
+        "인증 토큰이 안전하게 저장되는가? (Keychain/Keystore)",
+        "세션 타임아웃이 적용되어 있는가?",
+        "자동 로그인 시 안전한 토큰 관리가 되는가?",
+        "루팅/탈옥 탐지가 적용되어 있는가?"
+      ],
+      "vulnerabilityType": "보안기능",
+      "relatedCWE": ["CWE-287", "CWE-613"],
+      "remediation": "인증 토큰은 안전한 저장소(Keychain/Keystore)에 저장하고, 적절한 세션 관리 적용"
+    },
+    {
+      "id": "ME-03",
+      "category": "데이터 저장",
+      "title": "안전한 데이터 저장",
+      "description": "모바일 기기에 저장되는 중요정보를 안전하게 보호해야 한다.",
+      "checkPoints": [
+        "중요정보가 평문으로 저장되지 않는가?",
+        "SharedPreferences/UserDefaults에 중요정보를 저장하지 않는가?",
+        "SQLite DB에 저장된 중요정보가 암호화되어 있는가?",
+        "외부 저장소에 중요정보를 저장하지 않는가?"
+      ],
+      "vulnerabilityType": "보안기능",
+      "relatedCWE": ["CWE-312", "CWE-922"],
+      "remediation": "중요정보는 반드시 암호화하여 저장하고, 안전한 저장소(Keychain/Keystore) 활용"
+    },
+    {
+      "id": "ME-04",
+      "category": "네트워크 통신",
+      "title": "안전한 네트워크 통신",
+      "description": "모바일 앱의 네트워크 통신 시 암호화를 적용해야 한다.",
+      "checkPoints": [
+        "모든 통신에 HTTPS(TLS)를 사용하는가?",
+        "인증서 피닝(Certificate Pinning)이 적용되어 있는가?",
+        "중간자 공격(MITM) 방어 조치가 있는가?",
+        "HTTP 평문 통신이 허용되지 않는가?"
+      ],
+      "vulnerabilityType": "보안기능",
+      "relatedCWE": ["CWE-319", "CWE-295"],
+      "remediation": "모든 통신에 TLS 1.2 이상 적용, 인증서 피닝 구현, ATS/Network Security Config 설정"
+    },
+    {
+      "id": "ME-05",
+      "category": "암호화",
+      "title": "안전한 암호화 적용",
+      "description": "모바일 앱에서 사용되는 암호화가 안전한 알고리즘과 키 관리를 적용해야 한다.",
+      "checkPoints": [
+        "안전한 암호 알고리즘(AES-256, SHA-256 이상)을 사용하는가?",
+        "암호키가 소스코드에 하드코딩되어 있지 않은가?",
+        "암호키가 안전하게 관리되는가? (Keystore/Keychain)"
+      ],
+      "vulnerabilityType": "보안기능",
+      "relatedCWE": ["CWE-327", "CWE-798", "CWE-326"],
+      "remediation": "AES-256, SHA-256 이상의 안전한 알고리즘 사용, 암호키는 Keystore/Keychain에 저장"
+    },
+    {
+      "id": "ME-06",
+      "category": "웹뷰 보안",
+      "title": "웹뷰(WebView) 보안 설정",
+      "description": "모바일 앱의 웹뷰 사용 시 보안 설정을 적용해야 한다.",
+      "checkPoints": [
+        "JavaScript 인터페이스의 안전한 사용이 되는가?",
+        "파일 접근이 제한되어 있는가?",
+        "혼합 콘텐츠(Mixed Content)가 차단되어 있는가?",
+        "WebView에서 외부 URL 접근이 제어되는가?"
+      ],
+      "vulnerabilityType": "입력데이터 검증 및 표현",
+      "relatedCWE": ["CWE-79", "CWE-749"],
+      "remediation": "불필요한 JavaScript 인터페이스 제거, 파일 접근 제한, HTTPS만 허용"
+    },
+    {
+      "id": "ME-07",
+      "category": "로그 및 디버깅",
+      "title": "로그 및 디버깅 정보 관리",
+      "description": "운영 버전에서 디버깅 정보가 노출되지 않도록 관리해야 한다.",
+      "checkPoints": [
+        "Log.d/NSLog 등으로 중요정보가 출력되지 않는가?",
+        "디버깅 모드가 비활성화되어 있는가? (android:debuggable=false)",
+        "프로가드/R8 난독화가 적용되어 있는가?"
+      ],
+      "vulnerabilityType": "캡슐화",
+      "relatedCWE": ["CWE-489", "CWE-532"],
+      "remediation": "운영 빌드에서 디버그 로그 제거, debuggable=false 설정, 코드 난독화 적용"
+    },
+    {
+      "id": "ME-08",
+      "category": "앱 무결성",
+      "title": "앱 무결성 검증",
+      "description": "앱의 위변조를 탐지하고 방지하는 메커니즘을 적용해야 한다.",
+      "checkPoints": [
+        "앱 서명 검증을 수행하는가?",
+        "루팅/탈옥 탐지가 적용되어 있는가?",
+        "디버거 탐지가 적용되어 있는가?",
+        "무결성 검증 실패 시 적절한 조치를 하는가?"
+      ],
+      "vulnerabilityType": "보안기능",
+      "relatedCWE": ["CWE-494", "CWE-693"],
+      "remediation": "앱 서명 검증, 루팅/탈옥 탐지, 무결성 검증 라이브러리 적용"
+    }
+  ]
+}

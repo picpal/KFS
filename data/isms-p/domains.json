@@ -1,0 +1,9 @@
+{
+  "standard": "ISMS-P",
+  "version": "2023",
+  "domains": [
+    { "code": "1", "name": "관리체계 수립 및 운영", "description": "정보보호 및 개인정보보호 관리체계 수립·운영을 위한 요구사항", "itemCount": 16 },
+    { "code": "2", "name": "보호대책 요구사항", "description": "정보보호를 위해 관리적, 기술적, 물리적 보호대책에 대한 요구사항", "itemCount": 64 },
+    { "code": "3", "name": "개인정보 처리단계별 요구사항", "description": "개인정보의 수집, 이용, 제공, 파기 등 처리단계별 요구사항", "itemCount": 22 }
+  ]
+}

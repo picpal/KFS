@@ -1,0 +1,502 @@
+{
+  "standard": "KFS Cross-Reference Mapping",
+  "version": "0.1.0",
+  "pivotKey": "CWE",
+  "items": [
+    {
+      "cweId": "CWE-89",
+      "cweName": "SQL Injection",
+      "mois49Ids": ["SR1-01"],
+      "ismspCodes": ["2.7.1", "2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": ["ME-01"],
+      "commonCvePatterns": ["sql injection", "SQL 삽입"]
+    },
+    {
+      "cweId": "CWE-94",
+      "cweName": "Code Injection",
+      "mois49Ids": ["SR1-02"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["code injection", "코드 삽입"]
+    },
+    {
+      "cweId": "CWE-22",
+      "cweName": "Path Traversal",
+      "mois49Ids": ["SR1-03"],
+      "ismspCodes": ["2.7.1", "2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["path traversal", "directory traversal", "경로 조작"]
+    },
+    {
+      "cweId": "CWE-79",
+      "cweName": "Cross-Site Scripting (XSS)",
+      "mois49Ids": ["SR1-04"],
+      "ismspCodes": ["2.7.1", "2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": ["ME-01", "ME-06"],
+      "commonCvePatterns": ["cross-site scripting", "XSS"]
+    },
+    {
+      "cweId": "CWE-78",
+      "cweName": "OS Command Injection",
+      "mois49Ids": ["SR1-05"],
+      "ismspCodes": ["2.7.1", "2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["command injection", "OS 명령어 삽입"]
+    },
+    {
+      "cweId": "CWE-434",
+      "cweName": "Unrestricted Upload of Dangerous File Type",
+      "mois49Ids": ["SR1-06"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["file upload", "unrestricted upload"]
+    },
+    {
+      "cweId": "CWE-601",
+      "cweName": "Open Redirect",
+      "mois49Ids": ["SR1-07"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["open redirect", "URL redirection"]
+    },
+    {
+      "cweId": "CWE-352",
+      "cweName": "Cross-Site Request Forgery (CSRF)",
+      "mois49Ids": ["SR1-08"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["CSRF", "cross-site request forgery"]
+    },
+    {
+      "cweId": "CWE-918",
+      "cweName": "Server-Side Request Forgery (SSRF)",
+      "mois49Ids": ["SR1-09"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["SSRF", "server-side request forgery"]
+    },
+    {
+      "cweId": "CWE-113",
+      "cweName": "HTTP Response Splitting",
+      "mois49Ids": ["SR1-10"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["HTTP response splitting", "CRLF injection"]
+    },
+    {
+      "cweId": "CWE-190",
+      "cweName": "Integer Overflow",
+      "mois49Ids": ["SR1-11"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["integer overflow", "정수 오버플로우"]
+    },
+    {
+      "cweId": "CWE-807",
+      "cweName": "Reliance on Untrusted Inputs in Security Decision",
+      "mois49Ids": ["SR1-12"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["untrusted input", "security decision"]
+    },
+    {
+      "cweId": "CWE-119",
+      "cweName": "Buffer Overflow",
+      "mois49Ids": ["SR1-13"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["buffer overflow", "memory corruption"]
+    },
+    {
+      "cweId": "CWE-134",
+      "cweName": "Format String Vulnerability",
+      "mois49Ids": ["SR1-14"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["format string"]
+    },
+    {
+      "cweId": "CWE-611",
+      "cweName": "XML External Entity (XXE)",
+      "mois49Ids": ["SR1-15"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["XXE", "XML external entity"]
+    },
+    {
+      "cweId": "CWE-306",
+      "cweName": "Missing Authentication for Critical Function",
+      "mois49Ids": ["SR2-01"],
+      "ismspCodes": ["2.5.1", "2.5.2", "2.6.2"],
+      "privacyMeasures": ["PM-01"],
+      "mobileEgovIds": ["ME-02"],
+      "commonCvePatterns": ["missing authentication", "인증 우회"]
+    },
+    {
+      "cweId": "CWE-285",
+      "cweName": "Improper Authorization",
+      "mois49Ids": ["SR2-02"],
+      "ismspCodes": ["2.5.1", "2.5.3", "2.6.2"],
+      "privacyMeasures": ["PM-01"],
+      "mobileEgovIds": ["ME-02"],
+      "commonCvePatterns": ["improper authorization", "privilege escalation"]
+    },
+    {
+      "cweId": "CWE-732",
+      "cweName": "Incorrect Permission Assignment",
+      "mois49Ids": ["SR2-03"],
+      "ismspCodes": ["2.5.3"],
+      "privacyMeasures": ["PM-01"],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["incorrect permission", "insecure permission"]
+    },
+    {
+      "cweId": "CWE-327",
+      "cweName": "Use of Broken Cryptographic Algorithm",
+      "mois49Ids": ["SR2-04"],
+      "ismspCodes": ["2.5.2", "2.6.1"],
+      "privacyMeasures": ["PM-03", "PM-08"],
+      "mobileEgovIds": ["ME-05"],
+      "commonCvePatterns": ["weak cryptography", "broken algorithm", "MD5", "DES", "SHA-1"]
+    },
+    {
+      "cweId": "CWE-311",
+      "cweName": "Missing Encryption of Sensitive Data",
+      "mois49Ids": ["SR2-05"],
+      "ismspCodes": ["2.6.1"],
+      "privacyMeasures": ["PM-03", "PM-08", "PM-09"],
+      "mobileEgovIds": ["ME-03", "ME-04"],
+      "commonCvePatterns": ["cleartext", "unencrypted", "평문 저장"]
+    },
+    {
+      "cweId": "CWE-798",
+      "cweName": "Hard-coded Credentials",
+      "mois49Ids": ["SR2-06"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": ["ME-05"],
+      "commonCvePatterns": ["hard-coded", "hardcoded password", "hardcoded credential"]
+    },
+    {
+      "cweId": "CWE-326",
+      "cweName": "Inadequate Encryption Strength",
+      "mois49Ids": ["SR2-07"],
+      "ismspCodes": ["2.6.1"],
+      "privacyMeasures": ["PM-03"],
+      "mobileEgovIds": ["ME-05"],
+      "commonCvePatterns": ["weak encryption", "short key"]
+    },
+    {
+      "cweId": "CWE-330",
+      "cweName": "Use of Insufficiently Random Values",
+      "mois49Ids": ["SR2-08"],
+      "ismspCodes": ["2.5.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["predictable random", "weak random"]
+    },
+    {
+      "cweId": "CWE-521",
+      "cweName": "Weak Password Requirements",
+      "mois49Ids": ["SR2-09"],
+      "ismspCodes": ["2.5.2"],
+      "privacyMeasures": ["PM-01"],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["weak password"]
+    },
+    {
+      "cweId": "CWE-347",
+      "cweName": "Improper Verification of Cryptographic Signature",
+      "mois49Ids": ["SR2-10"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": ["ME-08"],
+      "commonCvePatterns": ["signature verification", "JWT bypass"]
+    },
+    {
+      "cweId": "CWE-522",
+      "cweName": "Insufficiently Protected Credentials",
+      "mois49Ids": ["SR2-11"],
+      "ismspCodes": ["2.5.2"],
+      "privacyMeasures": ["PM-03"],
+      "mobileEgovIds": ["ME-02", "ME-03"],
+      "commonCvePatterns": ["credential exposure", "insecure cookie"]
+    },
+    {
+      "cweId": "CWE-494",
+      "cweName": "Download of Code Without Integrity Check",
+      "mois49Ids": ["SR2-12"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": ["ME-08"],
+      "commonCvePatterns": ["code integrity", "unsigned code"]
+    },
+    {
+      "cweId": "CWE-307",
+      "cweName": "Improper Restriction of Excessive Authentication Attempts",
+      "mois49Ids": ["SR2-13"],
+      "ismspCodes": ["2.5.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["brute force", "account lockout"]
+    },
+    {
+      "cweId": "CWE-640",
+      "cweName": "Weak Password Recovery Mechanism",
+      "mois49Ids": ["SR2-14"],
+      "ismspCodes": ["2.5.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["password recovery", "password reset"]
+    },
+    {
+      "cweId": "CWE-759",
+      "cweName": "Use of One-Way Hash without Salt",
+      "mois49Ids": ["SR2-15"],
+      "ismspCodes": ["2.5.2"],
+      "privacyMeasures": ["PM-03"],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["unsalted hash", "rainbow table"]
+    },
+    {
+      "cweId": "CWE-539",
+      "cweName": "Sensitive Cookie Without Secure Attribute",
+      "mois49Ids": ["SR2-16"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["insecure cookie", "missing secure flag"]
+    },
+    {
+      "cweId": "CWE-367",
+      "cweName": "TOCTOU Race Condition",
+      "mois49Ids": ["SR3-01"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["TOCTOU", "race condition"]
+    },
+    {
+      "cweId": "CWE-835",
+      "cweName": "Infinite Loop",
+      "mois49Ids": ["SR3-02"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["infinite loop", "denial of service"]
+    },
+    {
+      "cweId": "CWE-209",
+      "cweName": "Information Exposure Through Error Message",
+      "mois49Ids": ["SR4-01"],
+      "ismspCodes": ["2.8.1"],
+      "privacyMeasures": [],
+      "mobileEgovIds": ["ME-07"],
+      "commonCvePatterns": ["error message", "information disclosure"]
+    },
+    {
+      "cweId": "CWE-390",
+      "cweName": "Detection of Error Condition Without Action",
+      "mois49Ids": ["SR4-02"],
+      "ismspCodes": ["2.8.1"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["empty catch", "unhandled error"]
+    },
+    {
+      "cweId": "CWE-755",
+      "cweName": "Improper Handling of Exceptional Conditions",
+      "mois49Ids": ["SR4-03"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["exception handling"]
+    },
+    {
+      "cweId": "CWE-476",
+      "cweName": "NULL Pointer Dereference",
+      "mois49Ids": ["SR5-01"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["null pointer", "NPE", "null dereference"]
+    },
+    {
+      "cweId": "CWE-404",
+      "cweName": "Improper Resource Shutdown or Release",
+      "mois49Ids": ["SR5-02"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["resource leak", "memory leak"]
+    },
+    {
+      "cweId": "CWE-416",
+      "cweName": "Use After Free",
+      "mois49Ids": ["SR5-03"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["use after free", "UAF"]
+    },
+    {
+      "cweId": "CWE-457",
+      "cweName": "Use of Uninitialized Variable",
+      "mois49Ids": ["SR5-04"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["uninitialized variable"]
+    },
+    {
+      "cweId": "CWE-502",
+      "cweName": "Deserialization of Untrusted Data",
+      "mois49Ids": ["SR5-05", "SR7-03"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["deserialization", "insecure deserialization"]
+    },
+    {
+      "cweId": "CWE-488",
+      "cweName": "Exposure of Data Element to Wrong Session",
+      "mois49Ids": ["SR6-01"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["session data leak", "data exposure"]
+    },
+    {
+      "cweId": "CWE-489",
+      "cweName": "Active Debug Code",
+      "mois49Ids": ["SR6-02"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": ["ME-07"],
+      "commonCvePatterns": ["debug code", "leftover debug"]
+    },
+    {
+      "cweId": "CWE-497",
+      "cweName": "Exposure of System Data",
+      "mois49Ids": ["SR6-03"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": ["ME-07"],
+      "commonCvePatterns": ["system information disclosure", "server header"]
+    },
+    {
+      "cweId": "CWE-495",
+      "cweName": "Private Data Structure Returned From Public Method",
+      "mois49Ids": ["SR6-04"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["private array exposure"]
+    },
+    {
+      "cweId": "CWE-496",
+      "cweName": "Public Data Assigned to Private Array",
+      "mois49Ids": ["SR6-05"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["private array assignment"]
+    },
+    {
+      "cweId": "CWE-350",
+      "cweName": "Reliance on Reverse DNS Resolution",
+      "mois49Ids": ["SR7-01"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["DNS spoofing", "reverse DNS"]
+    },
+    {
+      "cweId": "CWE-676",
+      "cweName": "Use of Potentially Dangerous Function",
+      "mois49Ids": ["SR7-02"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["dangerous function", "gets()", "strcpy()"]
+    },
+    {
+      "cweId": "CWE-99",
+      "cweName": "Resource Injection",
+      "mois49Ids": ["SR1-03"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["resource injection"]
+    },
+    {
+      "cweId": "CWE-120",
+      "cweName": "Buffer Copy without Checking Size of Input",
+      "mois49Ids": ["SR1-13"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["buffer copy", "classic buffer overflow"]
+    },
+    {
+      "cweId": "CWE-259",
+      "cweName": "Use of Hard-coded Password",
+      "mois49Ids": ["SR2-06"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["hard-coded password"]
+    },
+    {
+      "cweId": "CWE-312",
+      "cweName": "Cleartext Storage of Sensitive Information",
+      "mois49Ids": ["SR2-05"],
+      "ismspCodes": ["2.6.1"],
+      "privacyMeasures": ["PM-03"],
+      "mobileEgovIds": ["ME-03"],
+      "commonCvePatterns": ["cleartext storage", "평문 저장"]
+    },
+    {
+      "cweId": "CWE-319",
+      "cweName": "Cleartext Transmission of Sensitive Information",
+      "mois49Ids": ["SR2-05"],
+      "ismspCodes": ["2.6.1"],
+      "privacyMeasures": ["PM-09"],
+      "mobileEgovIds": ["ME-04"],
+      "commonCvePatterns": ["cleartext transmission", "HTTP 전송"]
+    },
+    {
+      "cweId": "CWE-674",
+      "cweName": "Uncontrolled Recursion",
+      "mois49Ids": ["SR3-02"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["uncontrolled recursion", "stack overflow"]
+    },
+    {
+      "cweId": "CWE-754",
+      "cweName": "Improper Check for Unusual or Exceptional Conditions",
+      "mois49Ids": ["SR4-02"],
+      "ismspCodes": ["2.7.2"],
+      "privacyMeasures": [],
+      "mobileEgovIds": [],
+      "commonCvePatterns": ["unchecked return value"]
+    }
+  ]
+}

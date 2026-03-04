@@ -1,0 +1,52 @@
+{
+  "name": "kfs",
+  "version": "0.1.0",
+  "description": "Korean Framework for Security - MCP server providing Korean security standards (MOIS 49, ISMS-P, Privacy Act) for LLM-assisted secure coding",
+  "type": "module",
+  "bin": {
+    "kfs": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "data"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src/ tests/",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "security",
+    "korean",
+    "secure-coding",
+    "isms-p",
+    "mois",
+    "kisa"
+  ],
+  "author": "picpal",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/picpal/KFS"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "cheerio": "^1.0.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "eslint": "^9.22.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}
