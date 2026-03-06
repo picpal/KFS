@@ -1,0 +1,37 @@
+{
+  "id": "SR1-03",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "경로 조작 및 자원 삽입",
+  "nameEn": "Path Traversal and Resource Injection",
+  "cweIds": [
+    "CWE-22",
+    "CWE-99"
+  ],
+  "severity": "상",
+  "description": "검증되지 않은 외부 입력값이 파일 경로나 자원 식별자로 사용되어 시스템 자원에 비정상적으로 접근할 수 있는 보안약점",
+  "diagnosisCriteria": "파일 경로 생성 시 외부 입력값의 '..' 등 경로 조작 문자 필터링 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "String fileName = request.getParameter(\"file\");\nFile file = new File(\"/data/\" + fileName);\nFileInputStream fis = new FileInputStream(file);",
+        "explanation": "입력값에 '../../../etc/passwd' 등의 경로 조작이 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "String fileName = request.getParameter(\"file\");\nif (fileName.contains(\"..\") || fileName.contains(\"/\") || fileName.contains(\"\\\\\")) {\n    throw new SecurityException(\"Invalid file name\");\n}\nFile file = new File(\"/data/\" + fileName);\nString canonicalPath = file.getCanonicalPath();\nif (!canonicalPath.startsWith(\"/data/\")) {\n    throw new SecurityException(\"Path traversal detected\");\n}",
+        "explanation": "경로 조작 문자 필터링 및 canonical path 검증으로 디렉토리 탈출 방지"
+      }
+    ]
+  },
+  "remediation": "1) 외부 입력값에서 경로 조작 문자(.., /, \\) 필터링\n2) Canonical Path를 이용한 경로 검증\n3) 파일 접근을 허용된 디렉토리로 제한",
+  "references": [
+    "CWE-22",
+    "CWE-99"
+  ]
+}

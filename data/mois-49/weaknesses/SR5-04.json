@@ -1,0 +1,35 @@
+{
+  "id": "SR5-04",
+  "category": {
+    "code": "SR5",
+    "name": "코드오류"
+  },
+  "name": "초기화되지 않은 변수 사용",
+  "nameEn": "Use of Uninitialized Variable",
+  "cweIds": [
+    "CWE-457"
+  ],
+  "severity": "중",
+  "description": "변수를 초기화하지 않고 사용하여 예측 불가능한 동작이 발생할 수 있는 보안약점",
+  "diagnosisCriteria": "변수 선언 후 초기화 없이 사용되는지 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "c",
+        "code": "int result;\nif (condition) {\n    result = compute();\n}\nreturn result; // condition이 false면 초기화되지 않은 값 반환",
+        "explanation": "조건에 따라 초기화되지 않은 변수가 사용될 수 있음"
+      }
+    ],
+    "secure": [
+      {
+        "language": "c",
+        "code": "int result = 0; // 기본값으로 초기화\nif (condition) {\n    result = compute();\n}\nreturn result;",
+        "explanation": "변수 선언 시 기본값으로 초기화"
+      }
+    ]
+  },
+  "remediation": "1) 변수 선언 시 반드시 초기화\n2) 모든 분기에서 변수 할당 보장\n3) 컴파일러 경고 옵션 활성화",
+  "references": [
+    "CWE-457"
+  ]
+}

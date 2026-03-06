@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
   loadWeaknesses,
+  loadWeaknessIndex,
+  loadWeaknessDetail,
   loadCategories,
   loadISMSPChecklist,
   loadISMSPDomains,
@@ -79,5 +81,72 @@ describe("loader", () => {
     const second = loadWeaknesses();
     expect(first).not.toBe(second);
     expect(first).toEqual(second);
+  });
+});
+
+describe("loadWeaknessIndex", () => {
+  it("returns 49 index items", () => {
+    const items = loadWeaknessIndex();
+    expect(items.length).toBe(49);
+  });
+
+  it("index items have correct structure", () => {
+    const items = loadWeaknessIndex();
+    const first = items[0];
+    expect(first.id).toBe("SR1-01");
+    expect(first.name).toBeTruthy();
+    expect(first.nameEn).toBeTruthy();
+    expect(first.category.code).toBeTruthy();
+    expect(first.cweIds.length).toBeGreaterThan(0);
+    expect(["상", "중", "하"]).toContain(first.severity);
+  });
+
+  it("index items have descriptionSummary and languages", () => {
+    const items = loadWeaknessIndex();
+    for (const item of items) {
+      expect(item.descriptionSummary).toBeTruthy();
+      expect(Array.isArray(item.languages)).toBe(true);
+      expect(item.languages.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("caches index on subsequent calls", () => {
+    const first = loadWeaknessIndex();
+    const second = loadWeaknessIndex();
+    expect(first).toBe(second);
+  });
+});
+
+describe("loadWeaknessDetail", () => {
+  it("loads SR1-01 with correct data", () => {
+    const weakness = loadWeaknessDetail("SR1-01");
+    expect(weakness).toBeDefined();
+    expect(weakness!.id).toBe("SR1-01");
+    expect(weakness!.name).toBe("SQL 삽입");
+    expect(weakness!.nameEn).toBe("SQL Injection");
+    expect(weakness!.cweIds).toContain("CWE-89");
+  });
+
+  it("returns undefined for nonexistent ID", () => {
+    const weakness = loadWeaknessDetail("NONEXISTENT");
+    expect(weakness).toBeUndefined();
+  });
+
+  it("caches detail on subsequent calls", () => {
+    const first = loadWeaknessDetail("SR1-01");
+    const second = loadWeaknessDetail("SR1-01");
+    expect(first).toBe(second);
+  });
+
+  it("clearCache also clears weakness index and detail caches", () => {
+    const firstIndex = loadWeaknessIndex();
+    const firstDetail = loadWeaknessDetail("SR1-01");
+    clearCache();
+    const secondIndex = loadWeaknessIndex();
+    const secondDetail = loadWeaknessDetail("SR1-01");
+    expect(firstIndex).not.toBe(secondIndex);
+    expect(firstDetail).not.toBe(secondDetail);
+    expect(firstIndex).toEqual(secondIndex);
+    expect(firstDetail).toEqual(secondDetail);
   });
 });

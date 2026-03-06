@@ -1,0 +1,35 @@
+{
+  "id": "SR2-16",
+  "category": {
+    "code": "SR2",
+    "name": "보안기능"
+  },
+  "name": "사용자 하드디스크에 저장되는 쿠키를 통한 정보 노출",
+  "nameEn": "Sensitive Cookie in HTTPS Session Without Secure Attribute",
+  "cweIds": [
+    "CWE-539"
+  ],
+  "severity": "중",
+  "description": "쿠키에 중요정보가 포함되어 있으나 적절한 보안 속성이 설정되지 않은 보안약점",
+  "diagnosisCriteria": "쿠키의 Secure, HttpOnly, 만료시간 설정 적절성 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "Cookie cookie = new Cookie(\"userInfo\", sensitiveData);\ncookie.setMaxAge(60 * 60 * 24 * 365); // 1년\nresponse.addCookie(cookie);",
+        "explanation": "중요정보가 장기간 쿠키에 저장되고 보안 속성 미설정"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "Cookie cookie = new Cookie(\"sessionId\", sessionId);\ncookie.setSecure(true);\ncookie.setHttpOnly(true);\ncookie.setMaxAge(-1); // 세션 쿠키 (브라우저 종료 시 삭제)\ncookie.setPath(\"/\");\nresponse.addCookie(cookie);",
+        "explanation": "보안 속성 설정 및 세션 쿠키로 설정"
+      }
+    ]
+  },
+  "remediation": "1) 쿠키에 중요정보 저장 금지\n2) Secure, HttpOnly 속성 설정\n3) 적절한 만료 시간 설정\n4) 세션 ID만 쿠키에 저장",
+  "references": [
+    "CWE-539"
+  ]
+}

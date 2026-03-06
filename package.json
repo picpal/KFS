@@ -1,10 +1,10 @@
 {
-  "name": "kfs",
+  "name": "ko-security-mcp",
   "version": "0.1.0",
   "description": "Korean Framework for Security - MCP server providing Korean security standards (MOIS 49, ISMS-P, Privacy Act) for LLM-assisted secure coding",
   "type": "module",
   "bin": {
-    "kfs": "./dist/index.js"
+    "ko-security-mcp": "./dist/index.js"
   },
   "main": "./dist/index.js",
   "files": [
@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint src/ tests/",
+    "enrich": "tsx src/enrichment/index.ts",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
@@ -47,6 +48,7 @@
     "eslint": "^9.22.0",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
+    "unpdf": "^1.4.0",
     "vitest": "^3.0.9"
   }
 }

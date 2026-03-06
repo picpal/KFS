@@ -1,0 +1,35 @@
+{
+  "id": "SR6-02",
+  "category": {
+    "code": "SR6",
+    "name": "캡슐화"
+  },
+  "name": "제거되지 않고 남은 디버그 코드",
+  "nameEn": "Leftover Debug Code",
+  "cweIds": [
+    "CWE-489"
+  ],
+  "severity": "중",
+  "description": "디버깅 목적으로 작성된 코드가 제거되지 않고 배포되어 정보 노출 등의 위험이 있는 보안약점",
+  "diagnosisCriteria": "운영 코드에 디버그용 코드(디버그 플래그, 테스트 계정 등)가 존재하는지 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "if (DEBUG_MODE) {\n    System.out.println(\"User password: \" + password);\n    System.out.println(\"DB query: \" + sqlQuery);\n}",
+        "explanation": "디버그 코드가 운영 환경에서 활성화되면 중요정보 노출"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "// 디버그 코드 제거 후 적절한 로깅 사용\nlogger.debug(\"User login attempt: {}\", username);\n// 비밀번호 등 중요정보는 로깅하지 않음",
+        "explanation": "디버그 코드 제거 및 로깅 프레임워크 사용"
+      }
+    ]
+  },
+  "remediation": "1) 배포 전 디버그 코드 제거\n2) 로깅 프레임워크 사용 (로그 레벨 관리)\n3) CI/CD 파이프라인에서 디버그 코드 탐지\n4) 코드 리뷰 시 디버그 코드 점검",
+  "references": [
+    "CWE-489"
+  ]
+}

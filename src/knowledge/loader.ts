@@ -1,7 +1,11 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { MOIS49Weakness, MOIS49Category } from "../types/mois49.js";
+import type {
+  MOIS49Weakness,
+  MOIS49Category,
+  MOIS49WeaknessIndex,
+} from "../types/mois49.js";
 import type { ISMSPCheckItem, ISMSPDomain } from "../types/ismsp.js";
 import type { PrivacyMeasure } from "../types/privacy.js";
 import type { EgovframeSecurity } from "../types/egovframe.js";
@@ -15,6 +19,7 @@ const DATA_DIR = resolve(__dirname, "../../data");
 interface JsonData<T> {
   standard: string;
   version: string;
+  totalCount?: number;
   items?: T[];
   categories?: T[];
   domains?: T[];
@@ -27,6 +32,8 @@ function loadJsonFile<T>(relativePath: string): JsonData<T> {
 }
 
 let weaknessesCache: MOIS49Weakness[] | null = null;
+let weaknessIndexCache: MOIS49WeaknessIndex[] | null = null;
+let weaknessDetailCache: Map<string, MOIS49Weakness> = new Map();
 let categoriesCache: MOIS49Category[] | null = null;
 let ismspChecklistCache: ISMSPCheckItem[] | null = null;
 let ismspDomainsCache: ISMSPDomain[] | null = null;
@@ -42,6 +49,83 @@ export function loadWeaknesses(): MOIS49Weakness[] {
     logger.info(`Loaded ${weaknessesCache.length} MOIS-49 weaknesses`);
   }
   return weaknessesCache;
+}
+
+/**
+ * Load the lightweight weakness index (from index.json).
+ * Falls back to building index from weaknesses.json if index.json doesn't exist.
+ */
+export function loadWeaknessIndex(): MOIS49WeaknessIndex[] {
+  if (weaknessIndexCache) {
+    return weaknessIndexCache;
+  }
+
+  const indexPath = resolve(DATA_DIR, "mois-49/index.json");
+
+  if (existsSync(indexPath)) {
+    const data = loadJsonFile<MOIS49WeaknessIndex>("mois-49/index.json");
+    weaknessIndexCache = data.items ?? [];
+    logger.info(`Loaded ${weaknessIndexCache.length} weakness index entries`);
+    return weaknessIndexCache;
+  }
+
+  // Fall back to building index from full weaknesses.json
+  const weaknesses = loadWeaknesses();
+  weaknessIndexCache = weaknesses.map((w) => {
+    const languages = new Set<string>();
+    for (const ex of w.codeExamples.vulnerable) {
+      languages.add(ex.language.toLowerCase());
+    }
+    for (const ex of w.codeExamples.secure) {
+      languages.add(ex.language.toLowerCase());
+    }
+
+    return {
+      id: w.id,
+      name: w.name,
+      nameEn: w.nameEn,
+      category: w.category,
+      cweIds: w.cweIds,
+      severity: w.severity,
+      descriptionSummary: w.description.slice(0, 200),
+      languages: [...languages],
+    };
+  });
+
+  logger.info(
+    `Built ${weaknessIndexCache.length} weakness index entries from weaknesses.json`,
+  );
+  return weaknessIndexCache;
+}
+
+/**
+ * Load a single weakness detail by ID (from individual file).
+ * Falls back to loading from weaknesses.json if individual file doesn't exist.
+ */
+export function loadWeaknessDetail(id: string): MOIS49Weakness | undefined {
+  const cached = weaknessDetailCache.get(id);
+  if (cached) {
+    return cached;
+  }
+
+  const detailPath = resolve(DATA_DIR, `mois-49/weaknesses/${id}.json`);
+
+  if (existsSync(detailPath)) {
+    const content = readFileSync(detailPath, "utf-8");
+    const weakness = JSON.parse(content) as MOIS49Weakness;
+    weaknessDetailCache.set(id, weakness);
+    logger.debug(`Loaded weakness detail from individual file: ${id}`);
+    return weakness;
+  }
+
+  // Fall back to searching in full weaknesses.json
+  const weaknesses = loadWeaknesses();
+  const found = weaknesses.find((w) => w.id === id);
+  if (found) {
+    weaknessDetailCache.set(id, found);
+    logger.debug(`Loaded weakness detail from weaknesses.json: ${id}`);
+  }
+  return found;
 }
 
 export function loadCategories(): MOIS49Category[] {
@@ -115,6 +199,8 @@ export function loadCrossReferences(): CrossReference[] {
 
 export function clearCache(): void {
   weaknessesCache = null;
+  weaknessIndexCache = null;
+  weaknessDetailCache = new Map();
   categoriesCache = null;
   ismspChecklistCache = null;
   ismspDomainsCache = null;

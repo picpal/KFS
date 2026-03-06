@@ -1,0 +1,37 @@
+{
+  "id": "SR2-06",
+  "category": {
+    "code": "SR2",
+    "name": "보안기능"
+  },
+  "name": "하드코드된 중요정보",
+  "nameEn": "Hard-coded Credentials",
+  "cweIds": [
+    "CWE-798",
+    "CWE-259"
+  ],
+  "severity": "상",
+  "description": "비밀번호, API 키 등 중요정보가 소스코드에 하드코딩되어 노출될 수 있는 보안약점",
+  "diagnosisCriteria": "소스코드에 비밀번호, 암호화 키, API 키 등이 하드코딩되어 있는지 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "String password = \"admin1234\";\nString apiKey = \"sk-abc123def456\";",
+        "explanation": "중요정보가 소스코드에 하드코딩"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "String password = System.getenv(\"DB_PASSWORD\");\nString apiKey = System.getenv(\"API_KEY\");",
+        "explanation": "환경변수 또는 비밀 관리 서비스에서 중요정보 로드"
+      }
+    ]
+  },
+  "remediation": "1) 환경변수 또는 비밀 관리 서비스(Vault 등) 사용\n2) 설정 파일 외부화 및 .gitignore 등록\n3) Git secrets 스캐너 CI 파이프라인에 포함",
+  "references": [
+    "CWE-798",
+    "CWE-259"
+  ]
+}

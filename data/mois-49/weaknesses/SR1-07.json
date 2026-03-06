@@ -1,0 +1,35 @@
+{
+  "id": "SR1-07",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "신뢰되지 않는 URL 주소로 자동접속 연결",
+  "nameEn": "URL Redirection to Untrusted Site (Open Redirect)",
+  "cweIds": [
+    "CWE-601"
+  ],
+  "severity": "중",
+  "description": "사용자 입력값으로 리다이렉트할 URL을 검증 없이 사용하여 피싱 사이트 등으로 리다이렉트될 수 있는 보안약점",
+  "diagnosisCriteria": "리다이렉트 URL이 외부 입력에 의해 결정되고, 화이트리스트 검증이 없는지 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "String url = request.getParameter(\"redirect\");\nresponse.sendRedirect(url);",
+        "explanation": "외부 입력 URL로 직접 리다이렉트하여 피싱 공격 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "String url = request.getParameter(\"redirect\");\nList<String> allowedUrls = Arrays.asList(\"/home\", \"/dashboard\");\nif (allowedUrls.contains(url)) {\n    response.sendRedirect(url);\n} else {\n    response.sendRedirect(\"/home\");\n}",
+        "explanation": "허용된 URL 화이트리스트로 리다이렉트 대상 제한"
+      }
+    ]
+  },
+  "remediation": "1) 리다이렉트 URL을 화이트리스트로 제한\n2) 상대 경로만 허용\n3) 외부 URL 리다이렉트 시 사용자에게 경고 표시",
+  "references": [
+    "CWE-601"
+  ]
+}

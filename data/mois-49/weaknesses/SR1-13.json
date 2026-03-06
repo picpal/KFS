@@ -1,0 +1,37 @@
+{
+  "id": "SR1-13",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "메모리 버퍼 오버플로우",
+  "nameEn": "Buffer Overflow",
+  "cweIds": [
+    "CWE-119",
+    "CWE-120"
+  ],
+  "severity": "상",
+  "description": "메모리 버퍼의 경계를 초과하여 데이터를 쓰거나 읽어 비정상 동작이 발생할 수 있는 보안약점",
+  "diagnosisCriteria": "C/C++ 환경에서 버퍼 크기 검증 없는 메모리 복사 함수 사용 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "c",
+        "code": "char buffer[256];\nstrcpy(buffer, userInput); // 입력 크기 미검증",
+        "explanation": "버퍼 크기를 검증하지 않은 strcpy로 버퍼 오버플로우 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "c",
+        "code": "char buffer[256];\nstrncpy(buffer, userInput, sizeof(buffer) - 1);\nbuffer[sizeof(buffer) - 1] = '\\0';",
+        "explanation": "strncpy로 복사 크기를 제한하여 오버플로우 방지"
+      }
+    ]
+  },
+  "remediation": "1) 크기 제한이 있는 안전한 함수 사용 (strncpy, snprintf 등)\n2) 입력 데이터 길이 검증\n3) Java, Python 등 메모리 안전 언어 사용 권장",
+  "references": [
+    "CWE-119",
+    "CWE-120"
+  ]
+}

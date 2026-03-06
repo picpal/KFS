@@ -50,6 +50,7 @@ export function registerDiagnoseWeakness(server: McpServer): void {
         description: w.description,
         diagnosisCriteria: w.diagnosisCriteria,
         remediation: w.remediation,
+        ...(w.securityThreat ? { securityThreat: w.securityThreat } : {}),
         secureExample: w.codeExamples.secure
           .filter((ex) => ex.language.toLowerCase() === language.toLowerCase())
           .slice(0, 1),

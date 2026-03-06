@@ -1,0 +1,36 @@
+{
+  "id": "SR1-04",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "크로스사이트 스크립팅(XSS)",
+  "nameEn": "Cross-Site Scripting",
+  "cweIds": [
+    "CWE-79"
+  ],
+  "severity": "상",
+  "description": "검증되지 않은 외부 입력값이 웹 페이지에 포함되어 사용자 브라우저에서 악성 스크립트가 실행될 수 있는 보안약점",
+  "diagnosisCriteria": "외부 입력값이 HTML 출력에 사용될 때 이스케이프 처리 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "String name = request.getParameter(\"name\");\nout.println(\"<p>Hello, \" + name + \"</p>\");",
+        "explanation": "사용자 입력이 HTML에 직접 출력되어 스크립트 삽입 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "String name = request.getParameter(\"name\");\nString safeName = ESAPI.encoder().encodeForHTML(name);\nout.println(\"<p>Hello, \" + safeName + \"</p>\");",
+        "explanation": "ESAPI 라이브러리를 사용하여 HTML 인코딩 처리"
+      }
+    ]
+  },
+  "remediation": "1) 외부 입력값을 HTML 출력 시 HTML 엔티티로 인코딩\n2) ESAPI 등 보안 라이브러리 사용\n3) CSP(Content Security Policy) 헤더 설정\n4) HTTPOnly 쿠키 플래그 설정",
+  "references": [
+    "CWE-79",
+    "OWASP Top 10 2021 A03"
+  ]
+}

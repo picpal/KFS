@@ -1,0 +1,35 @@
+{
+  "id": "SR6-04",
+  "category": {
+    "code": "SR6",
+    "name": "캡슐화"
+  },
+  "name": "Public 메소드로부터 반환된 Private 배열",
+  "nameEn": "Exposure of Private Data Through Public Method",
+  "cweIds": [
+    "CWE-495"
+  ],
+  "severity": "중",
+  "description": "Private 배열을 Public 메소드에서 직접 반환하여 외부에서 내부 데이터를 수정할 수 있는 보안약점",
+  "diagnosisCriteria": "Private 필드의 배열/컬렉션이 복제 없이 직접 반환되는지 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "public class Config {\n    private String[] allowedHosts;\n    public String[] getAllowedHosts() {\n        return allowedHosts; // 내부 배열 직접 반환\n    }\n}",
+        "explanation": "내부 배열의 참조가 외부에 노출되어 외부에서 수정 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "public class Config {\n    private String[] allowedHosts;\n    public String[] getAllowedHosts() {\n        return allowedHosts.clone(); // 복제본 반환\n    }\n}",
+        "explanation": "배열의 복제본을 반환하여 내부 데이터 보호"
+      }
+    ]
+  },
+  "remediation": "1) 배열/컬렉션 반환 시 복제본(clone, copy) 반환\n2) Collections.unmodifiableList() 등 불변 래퍼 사용\n3) 방어적 복사(Defensive Copy) 적용",
+  "references": [
+    "CWE-495"
+  ]
+}

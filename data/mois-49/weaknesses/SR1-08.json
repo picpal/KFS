@@ -1,0 +1,36 @@
+{
+  "id": "SR1-08",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "크로스사이트 요청 위조(CSRF)",
+  "nameEn": "Cross-Site Request Forgery",
+  "cweIds": [
+    "CWE-352"
+  ],
+  "severity": "상",
+  "description": "사용자가 자신의 의지와 무관하게 공격자가 의도한 행위를 특정 웹사이트에 요청하게 되는 보안약점",
+  "diagnosisCriteria": "중요 기능(비밀번호 변경, 결제 등)에 CSRF 토큰 적용 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "// POST 요청 처리 시 CSRF 토큰 미검증\n@PostMapping(\"/transfer\")\npublic void transfer(@RequestParam long amount) {\n    accountService.transfer(amount);\n}",
+        "explanation": "CSRF 토큰 없이 중요 기능을 처리하여 CSRF 공격 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "// Spring Security CSRF 보호 활성화\n@Configuration\npublic class SecurityConfig {\n    @Bean\n    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        http.csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()));\n        return http.build();\n    }\n}",
+        "explanation": "Spring Security의 CSRF 보호 기능 활성화"
+      }
+    ]
+  },
+  "remediation": "1) CSRF 토큰을 폼에 포함하고 서버에서 검증\n2) Spring Security 등 프레임워크의 CSRF 보호 기능 활성화\n3) SameSite 쿠키 속성 설정\n4) Referer/Origin 헤더 검증",
+  "references": [
+    "CWE-352",
+    "OWASP Top 10 2021 A01"
+  ]
+}

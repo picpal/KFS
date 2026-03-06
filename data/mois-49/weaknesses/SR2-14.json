@@ -1,0 +1,35 @@
+{
+  "id": "SR2-14",
+  "category": {
+    "code": "SR2",
+    "name": "보안기능"
+  },
+  "name": "취약한 비밀번호 복구",
+  "nameEn": "Weak Password Recovery Mechanism",
+  "cweIds": [
+    "CWE-640"
+  ],
+  "severity": "중",
+  "description": "비밀번호 복구 메커니즘이 취약하여 공격자가 타인의 비밀번호를 재설정할 수 있는 보안약점",
+  "diagnosisCriteria": "비밀번호 재설정 프로세스의 본인 인증 강도 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "// 보안 질문만으로 비밀번호 재설정\npublic void resetPassword(String username, String answer) {\n    if (securityQuestionService.verify(username, answer)) {\n        userService.resetPassword(username, \"tempPassword123\");\n    }\n}",
+        "explanation": "보안 질문만으로 비밀번호를 재설정하여 취약"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "// 이메일 기반 비밀번호 재설정\npublic void requestPasswordReset(String email) {\n    String token = generateSecureToken(); // 일회용, 시간 제한\n    passwordResetService.saveToken(email, token, Duration.ofMinutes(30));\n    emailService.sendResetLink(email, token);\n}",
+        "explanation": "이메일 인증 + 일회용 토큰으로 안전한 비밀번호 재설정"
+      }
+    ]
+  },
+  "remediation": "1) 이메일/SMS 기반 본인 인증 후 재설정\n2) 일회용 토큰 사용 (시간 제한)\n3) 비밀번호 재설정 후 기존 세션 무효화",
+  "references": [
+    "CWE-640"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "SR1-14",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "포맷 스트링 삽입",
+  "nameEn": "Format String Vulnerability",
+  "cweIds": [
+    "CWE-134"
+  ],
+  "severity": "상",
+  "description": "외부 입력값이 포맷 스트링으로 사용되어 메모리 내용 노출이나 비정상 동작이 발생할 수 있는 보안약점",
+  "diagnosisCriteria": "printf 계열 함수에 외부 입력이 포맷 스트링으로 사용되는지 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "c",
+        "code": "printf(userInput); // 사용자 입력이 포맷 스트링으로 사용",
+        "explanation": "사용자 입력에 %x, %n 등 포맷 지정자가 포함되면 메모리 노출/조작 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "c",
+        "code": "printf(\"%s\", userInput); // 포맷 스트링을 고정하고 입력값은 인자로 전달",
+        "explanation": "포맷 스트링을 상수로 지정하고 입력값은 인자로 전달"
+      }
+    ]
+  },
+  "remediation": "1) 사용자 입력을 포맷 스트링으로 사용하지 않음\n2) 포맷 스트링은 상수로 지정\n3) 입력값은 포맷 함수의 인자로 전달",
+  "references": [
+    "CWE-134"
+  ]
+}

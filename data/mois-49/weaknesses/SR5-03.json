@@ -1,0 +1,35 @@
+{
+  "id": "SR5-03",
+  "category": {
+    "code": "SR5",
+    "name": "코드오류"
+  },
+  "name": "해제된 자원 사용",
+  "nameEn": "Use After Free",
+  "cweIds": [
+    "CWE-416"
+  ],
+  "severity": "상",
+  "description": "이미 해제된 자원을 다시 사용하여 비정상 동작이 발생할 수 있는 보안약점",
+  "diagnosisCriteria": "자원 해제 후 해당 자원을 다시 참조하는지 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "c",
+        "code": "char *ptr = malloc(256);\nfree(ptr);\nstrcpy(ptr, data); // 해제된 메모리 사용",
+        "explanation": "free() 후 포인터를 계속 사용하여 use-after-free 취약점"
+      }
+    ],
+    "secure": [
+      {
+        "language": "c",
+        "code": "char *ptr = malloc(256);\nfree(ptr);\nptr = NULL; // 해제 후 NULL로 설정\n// 이후 사용 시 NULL 체크로 방어",
+        "explanation": "해제 후 포인터를 NULL로 설정하여 재사용 방지"
+      }
+    ]
+  },
+  "remediation": "1) 자원 해제 후 참조를 NULL로 설정\n2) 자원 사용 전 유효성 검증\n3) 스마트 포인터 사용 (C++)\n4) 메모리 안전 언어 사용 권장",
+  "references": [
+    "CWE-416"
+  ]
+}

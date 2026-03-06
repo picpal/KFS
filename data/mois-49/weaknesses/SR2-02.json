@@ -1,0 +1,35 @@
+{
+  "id": "SR2-02",
+  "category": {
+    "code": "SR2",
+    "name": "보안기능"
+  },
+  "name": "부적절한 인가",
+  "nameEn": "Improper Authorization",
+  "cweIds": [
+    "CWE-285"
+  ],
+  "severity": "상",
+  "description": "접근제어가 부적절하여 인가되지 않은 사용자가 자원에 접근할 수 있는 보안약점",
+  "diagnosisCriteria": "자원 접근 시 사용자 권한 검증 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "@GetMapping(\"/user/{id}/profile\")\npublic UserProfile getProfile(@PathVariable String id) {\n    return userService.getProfile(id); // 다른 사용자 프로필 조회 가능\n}",
+        "explanation": "요청자와 대상 사용자의 일치 여부를 검증하지 않음"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "@GetMapping(\"/user/{id}/profile\")\npublic UserProfile getProfile(@PathVariable String id, Authentication auth) {\n    if (!id.equals(auth.getName()) && !hasRole(auth, \"ADMIN\")) {\n        throw new AccessDeniedException(\"Access denied\");\n    }\n    return userService.getProfile(id);\n}",
+        "explanation": "요청자 권한을 검증하여 적절한 인가 처리"
+      }
+    ]
+  },
+  "remediation": "1) 모든 자원 접근에 대해 인가 검증 수행\n2) RBAC(역할기반접근제어) 적용\n3) 수평적/수직적 권한 상승 모두 점검",
+  "references": [
+    "CWE-285"
+  ]
+}

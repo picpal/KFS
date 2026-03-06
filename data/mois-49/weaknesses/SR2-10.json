@@ -1,0 +1,35 @@
+{
+  "id": "SR2-10",
+  "category": {
+    "code": "SR2",
+    "name": "보안기능"
+  },
+  "name": "부적절한 전자서명 확인",
+  "nameEn": "Improper Verification of Cryptographic Signature",
+  "cweIds": [
+    "CWE-347"
+  ],
+  "severity": "상",
+  "description": "전자서명에 대한 유효성 검증이 부적절하여 무결성이 보장되지 않는 보안약점",
+  "diagnosisCriteria": "디지털 서명 검증 로직의 적절성 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "// JWT 서명 검증 없이 페이로드 사용\nString[] parts = jwt.split(\"\\\\.\");\nString payload = new String(Base64.getDecoder().decode(parts[1]));",
+        "explanation": "JWT 서명을 검증하지 않고 페이로드 데이터를 신뢰"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "// JWT 서명 검증\nClaims claims = Jwts.parserBuilder()\n    .setSigningKey(secretKey)\n    .build()\n    .parseClaimsJws(jwt)\n    .getBody();",
+        "explanation": "서명 검증을 수행한 후 페이로드 데이터 사용"
+      }
+    ]
+  },
+  "remediation": "1) 디지털 서명/인증서의 유효성을 반드시 검증\n2) JWT 사용 시 서명 검증 필수\n3) 인증서 체인 검증, 만료 확인 수행",
+  "references": [
+    "CWE-347"
+  ]
+}

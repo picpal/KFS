@@ -1,0 +1,35 @@
+{
+  "id": "SR5-01",
+  "category": {
+    "code": "SR5",
+    "name": "코드오류"
+  },
+  "name": "Null Pointer 역참조",
+  "nameEn": "NULL Pointer Dereference",
+  "cweIds": [
+    "CWE-476"
+  ],
+  "severity": "중",
+  "description": "NULL일 수 있는 객체를 검증 없이 사용하여 NullPointerException이 발생할 수 있는 보안약점",
+  "diagnosisCriteria": "NULL 가능 객체의 사용 전 NULL 체크 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "String value = request.getParameter(\"key\");\nint length = value.length(); // value가 null일 수 있음",
+        "explanation": "NULL 체크 없이 메소드 호출하여 NPE 발생 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "String value = request.getParameter(\"key\");\nif (value != null) {\n    int length = value.length();\n}\n// 또는 Optional 사용\nOptional.ofNullable(value).ifPresent(v -> process(v));",
+        "explanation": "NULL 체크 또는 Optional 사용으로 안전한 접근"
+      }
+    ]
+  },
+  "remediation": "1) NULL 가능 객체는 사용 전 반드시 NULL 체크\n2) Optional 활용\n3) Objects.requireNonNull() 사용\n4) @NonNull 어노테이션 활용",
+  "references": [
+    "CWE-476"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "SR2-01",
+  "category": {
+    "code": "SR2",
+    "name": "보안기능"
+  },
+  "name": "적절한 인증 없는 중요기능 허용",
+  "nameEn": "Missing Authentication for Critical Function",
+  "cweIds": [
+    "CWE-306"
+  ],
+  "severity": "상",
+  "description": "중요 기능에 대해 인증 절차가 누락되어 비인가 사용자가 중요 기능을 실행할 수 있는 보안약점",
+  "diagnosisCriteria": "중요 기능(결제, 관리자 기능 등) 수행 전 인증 검증 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "@PostMapping(\"/admin/deleteUser\")\npublic void deleteUser(@RequestParam String userId) {\n    userService.deleteUser(userId);\n}",
+        "explanation": "인증 검증 없이 관리자 기능 수행 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "@PostMapping(\"/admin/deleteUser\")\n@PreAuthorize(\"hasRole('ADMIN')\")\npublic void deleteUser(@RequestParam String userId, Authentication auth) {\n    userService.deleteUser(userId);\n}",
+        "explanation": "Spring Security의 @PreAuthorize로 권한 검증 후 기능 수행"
+      }
+    ]
+  },
+  "remediation": "1) 모든 중요 기능에 인증/인가 검증 적용\n2) Spring Security 등 프레임워크의 인증 메커니즘 사용\n3) 세션 기반 또는 토큰 기반 인증 적용",
+  "references": [
+    "CWE-306"
+  ]
+}

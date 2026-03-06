@@ -1,9 +1,10 @@
-import type { MOIS49Weakness } from "../types/mois49.js";
+import type { MOIS49Weakness, MOIS49WeaknessIndex } from "../types/mois49.js";
 import type { ISMSPCheckItem } from "../types/ismsp.js";
 import type { PrivacyMeasure } from "../types/privacy.js";
 import type { EgovframeSecurity } from "../types/egovframe.js";
 import {
   loadWeaknesses,
+  loadWeaknessIndex,
   loadISMSPChecklist,
   loadPrivacyMeasures,
   loadEgovframeSecurity,
@@ -18,6 +19,7 @@ export function searchWeaknesses(options: {
   category?: string;
   severity?: "상" | "중" | "하";
   cweId?: string;
+  language?: string;
 }): MOIS49Weakness[] {
   let results = loadWeaknesses();
 
@@ -33,6 +35,19 @@ export function searchWeaknesses(options: {
     results = results.filter((w) => w.cweIds.includes(options.cweId!));
   }
 
+  if (options.language) {
+    const lang = options.language.toLowerCase();
+    results = results.filter(
+      (w) =>
+        w.codeExamples.vulnerable.some(
+          (ex) => ex.language.toLowerCase() === lang,
+        ) ||
+        w.codeExamples.secure.some(
+          (ex) => ex.language.toLowerCase() === lang,
+        ),
+    );
+  }
+
   if (options.query) {
     const q = options.query;
     results = results.filter(
@@ -40,6 +55,52 @@ export function searchWeaknesses(options: {
         matchesQuery(w.name, q) ||
         matchesQuery(w.nameEn, q) ||
         matchesQuery(w.description, q) ||
+        matchesQuery(w.id, q) ||
+        w.cweIds.some((cwe) => matchesQuery(cwe, q)),
+    );
+  }
+
+  return results;
+}
+
+/**
+ * Search the lightweight index (faster, returns summary info only).
+ */
+export function searchWeaknessIndex(options: {
+  query?: string;
+  category?: string;
+  severity?: "상" | "중" | "하";
+  cweId?: string;
+  language?: string;
+}): MOIS49WeaknessIndex[] {
+  let results = loadWeaknessIndex();
+
+  if (options.category) {
+    results = results.filter((w) => w.category.code === options.category);
+  }
+
+  if (options.severity) {
+    results = results.filter((w) => w.severity === options.severity);
+  }
+
+  if (options.cweId) {
+    results = results.filter((w) => w.cweIds.includes(options.cweId!));
+  }
+
+  if (options.language) {
+    const lang = options.language.toLowerCase();
+    results = results.filter((w) =>
+      w.languages.some((l) => l.toLowerCase() === lang),
+    );
+  }
+
+  if (options.query) {
+    const q = options.query;
+    results = results.filter(
+      (w) =>
+        matchesQuery(w.name, q) ||
+        matchesQuery(w.nameEn, q) ||
+        matchesQuery(w.descriptionSummary, q) ||
         matchesQuery(w.id, q) ||
         w.cweIds.some((cwe) => matchesQuery(cwe, q)),
     );

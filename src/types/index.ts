@@ -1,4 +1,4 @@
-export type { MOIS49Weakness, MOIS49Category, CodeExample } from "./mois49.js";
+export type { MOIS49Weakness, MOIS49WeaknessIndex, MOIS49Category, CodeExample } from "./mois49.js";
 export type { ISMSPCheckItem, ISMSPDomain } from "./ismsp.js";
 export type { PrivacyMeasure } from "./privacy.js";
 export type { EgovframeSecurity } from "./egovframe.js";

@@ -1,0 +1,35 @@
+{
+  "id": "SR5-05",
+  "category": {
+    "code": "SR5",
+    "name": "코드오류"
+  },
+  "name": "신뢰할 수 없는 데이터의 역직렬화",
+  "nameEn": "Deserialization of Untrusted Data",
+  "cweIds": [
+    "CWE-502"
+  ],
+  "severity": "상",
+  "description": "신뢰할 수 없는 데이터를 역직렬화하여 원격 코드 실행 등의 공격이 가능한 보안약점",
+  "diagnosisCriteria": "외부 입력 데이터의 역직렬화 시 타입 제한/검증 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "ObjectInputStream ois = new ObjectInputStream(request.getInputStream());\nObject obj = ois.readObject(); // 임의 객체 역직렬화",
+        "explanation": "신뢰할 수 없는 데이터를 제한 없이 역직렬화"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "// JSON 기반 직렬화 사용\nObjectMapper mapper = new ObjectMapper();\nmapper.activateDefaultTyping(ptv, DefaultTyping.NON_FINAL);\nUserData data = mapper.readValue(input, UserData.class);\n\n// 또는 역직렬화 필터 적용 (Java 9+)\nObjectInputFilter filter = ObjectInputFilter.Config.createFilter(\"com.app.model.*;!*\");\nois.setObjectInputFilter(filter);",
+        "explanation": "JSON 직렬화 또는 역직렬화 필터로 허용 타입 제한"
+      }
+    ]
+  },
+  "remediation": "1) Java 직렬화 대신 JSON 등 안전한 형식 사용\n2) 역직렬화 시 허용 클래스 화이트리스트 적용\n3) ObjectInputFilter 적용 (Java 9+)\n4) 외부 입력 데이터의 직접 역직렬화 금지",
+  "references": [
+    "CWE-502"
+  ]
+}

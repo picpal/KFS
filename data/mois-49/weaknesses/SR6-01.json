@@ -1,0 +1,35 @@
+{
+  "id": "SR6-01",
+  "category": {
+    "code": "SR6",
+    "name": "캡슐화"
+  },
+  "name": "잘못된 세션에 의한 데이터 정보노출",
+  "nameEn": "Data Information Exposure Through Wrong Session",
+  "cweIds": [
+    "CWE-488"
+  ],
+  "severity": "상",
+  "description": "다중 스레드 환경에서 세션 데이터가 다른 사용자에게 노출될 수 있는 보안약점",
+  "diagnosisCriteria": "멀티스레드 환경에서 사용자별 데이터 격리 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "public class UserController {\n    private String currentUser; // 인스턴스 변수로 사용자 정보 저장\n    \n    @GetMapping(\"/profile\")\n    public String profile() {\n        return getProfile(currentUser); // 다른 요청의 사용자 정보 노출 가능\n    }\n}",
+        "explanation": "싱글톤 컨트롤러의 인스턴스 변수에 사용자 정보 저장 시 데이터 혼선"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "public class UserController {\n    @GetMapping(\"/profile\")\n    public String profile(HttpSession session) {\n        String currentUser = (String) session.getAttribute(\"user\");\n        return getProfile(currentUser);\n    }\n}",
+        "explanation": "세션에서 사용자 정보를 가져와 요청별 격리 보장"
+      }
+    ]
+  },
+  "remediation": "1) 싱글톤 빈에 사용자별 상태 저장 금지\n2) 세션 또는 요청 스코프 사용\n3) ThreadLocal 사용 시 요청 완료 후 정리",
+  "references": [
+    "CWE-488"
+  ]
+}

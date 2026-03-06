@@ -1,0 +1,36 @@
+{
+  "id": "SR1-05",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "운영체제 명령어 삽입",
+  "nameEn": "OS Command Injection",
+  "cweIds": [
+    "CWE-78"
+  ],
+  "severity": "상",
+  "description": "검증되지 않은 외부 입력값이 운영체제 명령어 생성에 사용되어 임의의 명령어가 실행될 수 있는 보안약점",
+  "diagnosisCriteria": "Runtime.exec(), ProcessBuilder 등에 외부 입력값이 사용되는지 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "String cmd = \"ping \" + request.getParameter(\"host\");\nRuntime.getRuntime().exec(cmd);",
+        "explanation": "사용자 입력이 OS 명령어에 직접 결합되어 명령어 삽입 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "String host = request.getParameter(\"host\");\nif (!host.matches(\"^[a-zA-Z0-9.-]+$\")) {\n    throw new SecurityException(\"Invalid host\");\n}\nProcessBuilder pb = new ProcessBuilder(\"ping\", \"-c\", \"3\", host);\npb.start();",
+        "explanation": "입력값 화이트리스트 검증 및 명령어와 인자 분리"
+      }
+    ]
+  },
+  "remediation": "1) 외부 입력값으로 OS 명령어를 직접 생성하지 않음\n2) 필요 시 화이트리스트 기반 입력값 검증\n3) 명령어와 인자를 분리하여 전달 (ProcessBuilder 사용)",
+  "references": [
+    "CWE-78",
+    "OWASP Top 10 2021 A03"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "SR6-03",
+  "category": {
+    "code": "SR6",
+    "name": "캡슐화"
+  },
+  "name": "시스템 데이터 정보노출",
+  "nameEn": "Exposure of System Data to an Unauthorized Control Sphere",
+  "cweIds": [
+    "CWE-497"
+  ],
+  "severity": "중",
+  "description": "시스템 내부 정보(서버 버전, 디렉토리 구조 등)가 외부에 노출되는 보안약점",
+  "diagnosisCriteria": "응답 헤더, 에러 페이지 등에서 시스템 정보 노출 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "response.setHeader(\"Server\", \"Apache/2.4.41\");\nresponse.setHeader(\"X-Powered-By\", \"Spring Boot 3.0\");",
+        "explanation": "서버 소프트웨어 버전 정보가 HTTP 헤더를 통해 노출"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "// Spring Boot에서 서버 헤더 제거\nserver.server-header=\nserver.error.include-stacktrace=never",
+        "explanation": "서버 정보 헤더 제거 및 에러 스택트레이스 비노출"
+      }
+    ]
+  },
+  "remediation": "1) 응답 헤더에서 서버/프레임워크 정보 제거\n2) 커스텀 에러 페이지 사용\n3) 디렉토리 리스팅 비활성화\n4) 불필요한 HTTP 메소드 차단",
+  "references": [
+    "CWE-497"
+  ]
+}

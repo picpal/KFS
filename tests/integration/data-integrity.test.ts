@@ -1,12 +1,20 @@
 import { describe, it, expect } from "vitest";
+import { existsSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   loadWeaknesses,
+  loadWeaknessIndex,
+  loadWeaknessDetail,
   loadCategories,
   loadISMSPChecklist,
   loadCrossReferences,
   loadPrivacyMeasures,
   loadMobileEgov,
 } from "../../src/knowledge/loader.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const DATA_DIR = resolve(__dirname, "../../data");
 
 describe("data integrity", () => {
   describe("MOIS-49 weaknesses", () => {
@@ -128,6 +136,60 @@ describe("data integrity", () => {
         for (const moisId of item.relatedMOIS) {
           expect(weaknessIds.has(moisId)).toBe(true);
         }
+      }
+    });
+  });
+
+  describe("split data file integrity", () => {
+    it("all 49 individual weakness files exist", () => {
+      const weaknesses = loadWeaknesses();
+      expect(weaknesses.length).toBe(49);
+
+      for (const w of weaknesses) {
+        const filePath = resolve(
+          DATA_DIR,
+          `mois-49/weaknesses/${w.id}.json`,
+        );
+        expect(existsSync(filePath)).toBe(true);
+      }
+    });
+
+    it("each individual weakness file has required fields", () => {
+      const weaknesses = loadWeaknesses();
+
+      for (const w of weaknesses) {
+        const detail = loadWeaknessDetail(w.id);
+        expect(detail).toBeDefined();
+        expect(detail!.id).toBe(w.id);
+        expect(detail!.name).toBeTruthy();
+        expect(detail!.nameEn).toBeTruthy();
+        expect(detail!.category.code).toBeTruthy();
+        expect(detail!.cweIds.length).toBeGreaterThan(0);
+        expect(detail!.description).toBeTruthy();
+      }
+    });
+
+    it("index.json totalCount matches actual file count", () => {
+      const indexItems = loadWeaknessIndex();
+      const weaknesses = loadWeaknesses();
+      expect(indexItems.length).toBe(weaknesses.length);
+      expect(indexItems.length).toBe(49);
+    });
+
+    it("each index entry has a corresponding detail file", () => {
+      const indexItems = loadWeaknessIndex();
+
+      for (const entry of indexItems) {
+        const filePath = resolve(
+          DATA_DIR,
+          `mois-49/weaknesses/${entry.id}.json`,
+        );
+        expect(existsSync(filePath)).toBe(true);
+
+        const detail = loadWeaknessDetail(entry.id);
+        expect(detail).toBeDefined();
+        expect(detail!.id).toBe(entry.id);
+        expect(detail!.name).toBe(entry.name);
       }
     });
   });

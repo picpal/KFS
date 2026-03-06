@@ -1,0 +1,35 @@
+{
+  "id": "SR2-03",
+  "category": {
+    "code": "SR2",
+    "name": "보안기능"
+  },
+  "name": "중요한 자원에 대한 잘못된 권한 설정",
+  "nameEn": "Incorrect Permission Assignment for Critical Resource",
+  "cweIds": [
+    "CWE-732"
+  ],
+  "severity": "상",
+  "description": "중요 자원(파일, 디렉토리 등)에 대해 부적절한 권한이 설정되어 비인가 접근이 가능한 보안약점",
+  "diagnosisCriteria": "설정 파일, 로그 파일 등 중요 자원의 접근 권한 적절성 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "File configFile = new File(\"/app/config.properties\");\nconfigFile.setReadable(true, false); // 모든 사용자에게 읽기 권한",
+        "explanation": "중요 설정 파일에 과도한 권한 부여"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "File configFile = new File(\"/app/config.properties\");\nconfigFile.setReadable(true, true); // 소유자만 읽기 가능\nconfigFile.setWritable(true, true); // 소유자만 쓰기 가능",
+        "explanation": "최소 권한 원칙에 따라 소유자만 접근 가능하도록 설정"
+      }
+    ]
+  },
+  "remediation": "1) 최소 권한 원칙 적용\n2) 중요 파일의 접근 권한을 소유자로 제한\n3) 설정 파일 암호화 고려",
+  "references": [
+    "CWE-732"
+  ]
+}

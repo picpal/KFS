@@ -1,0 +1,35 @@
+{
+  "id": "SR5-02",
+  "category": {
+    "code": "SR5",
+    "name": "코드오류"
+  },
+  "name": "부적절한 자원 해제",
+  "nameEn": "Improper Resource Shutdown or Release",
+  "cweIds": [
+    "CWE-404"
+  ],
+  "severity": "중",
+  "description": "사용한 자원(파일, DB 연결, 소켓 등)을 적절히 해제하지 않아 자원 누수가 발생하는 보안약점",
+  "diagnosisCriteria": "스트림, 연결 등 자원의 finally 또는 try-with-resources 해제 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "FileInputStream fis = new FileInputStream(\"file.txt\");\nbyte[] data = fis.readAllBytes();\n// fis.close() 호출 누락 - 예외 발생 시 자원 누수",
+        "explanation": "자원 해제를 보장하지 않아 자원 누수 발생"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "try (FileInputStream fis = new FileInputStream(\"file.txt\")) {\n    byte[] data = fis.readAllBytes();\n} // try-with-resources로 자동 해제",
+        "explanation": "try-with-resources로 자원 자동 해제 보장"
+      }
+    ]
+  },
+  "remediation": "1) try-with-resources 문 사용 (Java 7+)\n2) finally 블록에서 자원 해제\n3) 커넥션 풀 사용 시 반환 보장",
+  "references": [
+    "CWE-404"
+  ]
+}

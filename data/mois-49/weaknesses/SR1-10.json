@@ -1,0 +1,35 @@
+{
+  "id": "SR1-10",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "HTTP 응답분할",
+  "nameEn": "HTTP Response Splitting",
+  "cweIds": [
+    "CWE-113"
+  ],
+  "severity": "중",
+  "description": "HTTP 응답 헤더에 검증되지 않은 외부 입력값이 포함되어 헤더 조작이 가능한 보안약점",
+  "diagnosisCriteria": "HTTP 응답 헤더 설정 시 개행문자(CR/LF) 필터링 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "String value = request.getParameter(\"lang\");\nresponse.setHeader(\"Content-Language\", value);",
+        "explanation": "개행문자가 포함된 입력값으로 HTTP 응답 헤더 조작 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "String value = request.getParameter(\"lang\");\nString safeValue = value.replaceAll(\"[\\\\r\\\\n]\", \"\");\nresponse.setHeader(\"Content-Language\", safeValue);",
+        "explanation": "개행문자(CR/LF) 제거로 응답분할 방지"
+      }
+    ]
+  },
+  "remediation": "1) HTTP 헤더에 사용되는 입력값에서 개행문자(CR, LF) 제거\n2) 최신 웹 프레임워크 사용 (대부분 자동 방어)",
+  "references": [
+    "CWE-113"
+  ]
+}

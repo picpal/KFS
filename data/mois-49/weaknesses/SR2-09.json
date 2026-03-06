@@ -1,0 +1,35 @@
+{
+  "id": "SR2-09",
+  "category": {
+    "code": "SR2",
+    "name": "보안기능"
+  },
+  "name": "취약한 비밀번호 허용",
+  "nameEn": "Weak Password Requirements",
+  "cweIds": [
+    "CWE-521"
+  ],
+  "severity": "중",
+  "description": "비밀번호 생성 시 강도 검증이 부족하여 취약한 비밀번호가 설정될 수 있는 보안약점",
+  "diagnosisCriteria": "비밀번호 복잡도 정책(길이, 문자 조합 등) 적용 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "public void setPassword(String password) {\n    this.password = hashPassword(password); // 복잡도 검증 없음\n}",
+        "explanation": "비밀번호 복잡도 검증 없이 설정 허용"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "public void setPassword(String password) {\n    if (password.length() < 8 ||\n        !password.matches(\".*[A-Z].*\") ||\n        !password.matches(\".*[a-z].*\") ||\n        !password.matches(\".*[0-9].*\") ||\n        !password.matches(\".*[!@#$%^&*].*\")) {\n        throw new IllegalArgumentException(\"비밀번호는 8자 이상, 대/소문자, 숫자, 특수문자를 포함해야 합니다.\");\n    }\n    this.password = hashPassword(password);\n}",
+        "explanation": "비밀번호 복잡도 정책 검증 후 설정"
+      }
+    ]
+  },
+  "remediation": "1) 최소 8자 이상, 대/소문자, 숫자, 특수문자 조합 요구\n2) 사전에 있는 비밀번호 차단\n3) 최근 사용한 비밀번호 재사용 금지\n4) 계정 잠금 정책 적용",
+  "references": [
+    "CWE-521"
+  ]
+}

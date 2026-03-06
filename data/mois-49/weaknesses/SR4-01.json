@@ -1,0 +1,35 @@
+{
+  "id": "SR4-01",
+  "category": {
+    "code": "SR4",
+    "name": "에러처리"
+  },
+  "name": "오류 메시지 정보노출",
+  "nameEn": "Information Exposure Through an Error Message",
+  "cweIds": [
+    "CWE-209"
+  ],
+  "severity": "중",
+  "description": "오류 메시지에 시스템 내부 정보(스택 트레이스, DB 정보 등)가 포함되어 공격에 활용될 수 있는 보안약점",
+  "diagnosisCriteria": "사용자에게 보여지는 에러 메시지에 시스템 정보 포함 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "try {\n    // 작업 수행\n} catch (Exception e) {\n    response.getWriter().println(e.getMessage()); // 스택 트레이스 노출\n    e.printStackTrace(response.getWriter());\n}",
+        "explanation": "상세한 예외 정보를 사용자에게 노출"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "try {\n    // 작업 수행\n} catch (Exception e) {\n    logger.error(\"Operation failed\", e); // 서버 로그에 기록\n    response.getWriter().println(\"처리 중 오류가 발생했습니다.\"); // 일반적 메시지\n}",
+        "explanation": "상세 에러는 서버 로그에, 사용자에게는 일반적 메시지 표시"
+      }
+    ]
+  },
+  "remediation": "1) 사용자에게 일반적인 에러 메시지만 표시\n2) 상세 에러 정보는 서버 로그에 기록\n3) 운영 환경에서 스택 트레이스 출력 비활성화",
+  "references": [
+    "CWE-209"
+  ]
+}

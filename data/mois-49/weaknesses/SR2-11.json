@@ -1,0 +1,35 @@
+{
+  "id": "SR2-11",
+  "category": {
+    "code": "SR2",
+    "name": "보안기능"
+  },
+  "name": "충분하지 않은 인증정보 보호",
+  "nameEn": "Insufficiently Protected Credentials",
+  "cweIds": [
+    "CWE-522"
+  ],
+  "severity": "상",
+  "description": "인증정보(비밀번호, 토큰 등)가 충분히 보호되지 않아 탈취될 수 있는 보안약점",
+  "diagnosisCriteria": "인증정보의 전송, 저장 시 보호 조치 적절성 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "Cookie cookie = new Cookie(\"sessionId\", sessionId);\nresponse.addCookie(cookie); // Secure, HttpOnly 미설정",
+        "explanation": "쿠키에 보안 속성 미설정으로 세션 탈취 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "Cookie cookie = new Cookie(\"sessionId\", sessionId);\ncookie.setSecure(true);    // HTTPS에서만 전송\ncookie.setHttpOnly(true);  // JavaScript 접근 차단\ncookie.setMaxAge(1800);    // 30분 유효\nresponse.addCookie(cookie);",
+        "explanation": "Secure, HttpOnly 속성 설정으로 쿠키 보호"
+      }
+    ]
+  },
+  "remediation": "1) 쿠키에 Secure, HttpOnly, SameSite 속성 설정\n2) 세션 타임아웃 적용\n3) 인증정보 전송 시 TLS 사용\n4) 비밀번호 해시화 저장",
+  "references": [
+    "CWE-522"
+  ]
+}

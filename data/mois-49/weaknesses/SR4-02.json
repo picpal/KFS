@@ -1,0 +1,37 @@
+{
+  "id": "SR4-02",
+  "category": {
+    "code": "SR4",
+    "name": "에러처리"
+  },
+  "name": "오류 상황 대응 부재",
+  "nameEn": "Improper Check or Handling of Exceptional Conditions",
+  "cweIds": [
+    "CWE-390",
+    "CWE-754"
+  ],
+  "severity": "중",
+  "description": "오류 상황을 적절히 처리하지 않아 프로그램이 비정상 동작할 수 있는 보안약점",
+  "diagnosisCriteria": "예외 처리 블록이 비어있거나 부적절한 처리를 하는지 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "try {\n    dbConnection.execute(query);\n} catch (SQLException e) {\n    // 아무 처리도 하지 않음 (빈 catch 블록)\n}",
+        "explanation": "예외를 무시하여 DB 오류가 탐지되지 않음"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "try {\n    dbConnection.execute(query);\n} catch (SQLException e) {\n    logger.error(\"Database operation failed\", e);\n    throw new ServiceException(\"데이터 처리 중 오류가 발생했습니다.\", e);\n}",
+        "explanation": "예외 로깅 및 적절한 상위 예외로 변환하여 처리"
+      }
+    ]
+  },
+  "remediation": "1) 빈 catch 블록 사용 금지\n2) 예외 발생 시 적절한 로깅\n3) 비즈니스 예외로 변환하여 상위 호출자에게 전달\n4) 리소스 정리(finally 블록) 수행",
+  "references": [
+    "CWE-390",
+    "CWE-754"
+  ]
+}

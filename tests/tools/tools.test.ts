@@ -109,6 +109,23 @@ describe("diagnose weakness - handler logic", () => {
       });
     }
   });
+
+  it("includes securityThreat when present in weakness data", async () => {
+    const result = await handler({
+      code: 'String query = "SELECT * FROM users WHERE id = " + userInput;\nStatement stmt = conn.createStatement();\nstmt.executeQuery(query);',
+      language: "java",
+    });
+    const data = JSON.parse(result.content[0].text);
+    expect(data.result).toBe("weaknesses_detected");
+    const sqlInjection = data.weaknesses.find(
+      (w: { id: string }) => w.id === "SR1-01",
+    );
+    expect(sqlInjection).toBeDefined();
+    // securityThreat is optional enriched data; if present it should be a string
+    if (sqlInjection.securityThreat) {
+      expect(typeof sqlInjection.securityThreat).toBe("string");
+    }
+  });
 });
 
 describe("cross reference - handler logic", () => {

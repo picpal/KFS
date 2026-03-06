@@ -1,0 +1,35 @@
+{
+  "id": "SR4-03",
+  "category": {
+    "code": "SR4",
+    "name": "에러처리"
+  },
+  "name": "부적절한 예외 처리",
+  "nameEn": "Improper Handling of Exceptional Conditions",
+  "cweIds": [
+    "CWE-755"
+  ],
+  "severity": "중",
+  "description": "광범위한 예외를 처리하여 특정 예외에 대한 적절한 대응이 이루어지지 않는 보안약점",
+  "diagnosisCriteria": "catch(Exception e)와 같은 광범위한 예외 처리 사용 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "try {\n    // 여러 작업 수행\n} catch (Exception e) {\n    return defaultValue; // 모든 예외를 동일하게 처리\n}",
+        "explanation": "모든 예외를 하나로 처리하여 보안 예외도 무시될 수 있음"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "try {\n    // 여러 작업 수행\n} catch (SecurityException e) {\n    logger.error(\"Security violation\", e);\n    throw e; // 보안 예외는 반드시 전파\n} catch (IOException e) {\n    logger.warn(\"IO error, using fallback\", e);\n    return fallbackValue;\n}",
+        "explanation": "예외 유형별로 적절히 분리 처리"
+      }
+    ]
+  },
+  "remediation": "1) 예외를 구체적인 타입별로 분리 처리\n2) 보안 관련 예외는 반드시 전파\n3) 최상위 예외(Exception) catch는 최후의 수단으로만 사용",
+  "references": [
+    "CWE-755"
+  ]
+}

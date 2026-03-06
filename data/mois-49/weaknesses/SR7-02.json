@@ -1,0 +1,35 @@
+{
+  "id": "SR7-02",
+  "category": {
+    "code": "SR7",
+    "name": "API 오용"
+  },
+  "name": "취약한 API 사용",
+  "nameEn": "Use of Potentially Dangerous Function",
+  "cweIds": [
+    "CWE-676"
+  ],
+  "severity": "중",
+  "description": "보안상 취약한 것으로 알려진 함수/API를 사용하는 보안약점",
+  "diagnosisCriteria": "gets(), strcpy(), sprintf() 등 취약 함수 사용 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "c",
+        "code": "char buffer[256];\ngets(buffer); // 버퍼 오버플로우 가능\nsprintf(output, \"%s\", userInput); // 크기 제한 없음",
+        "explanation": "gets(), sprintf() 등 크기 제한이 없는 취약 함수 사용"
+      }
+    ],
+    "secure": [
+      {
+        "language": "c",
+        "code": "char buffer[256];\nfgets(buffer, sizeof(buffer), stdin); // 크기 제한\nsnprintf(output, sizeof(output), \"%s\", userInput); // 크기 제한",
+        "explanation": "fgets(), snprintf() 등 크기를 제한하는 안전한 함수 사용"
+      }
+    ]
+  },
+  "remediation": "1) 취약 함수 대신 안전한 대체 함수 사용\n2) gets() → fgets(), strcpy() → strncpy(), sprintf() → snprintf()\n3) 보안 코딩 가이드라인의 금지 함수 목록 참조",
+  "references": [
+    "CWE-676"
+  ]
+}

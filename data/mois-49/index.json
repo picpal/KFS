@@ -1,0 +1,847 @@
+{
+  "standard": "MOIS Software Development Security Guide",
+  "version": "2021",
+  "totalCount": 49,
+  "items": [
+    {
+      "id": "SR1-01",
+      "name": "SQL 삽입",
+      "nameEn": "SQL Injection",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-89"
+      ],
+      "severity": "상",
+      "descriptionSummary": "검증되지 않은 외부 입력값이 SQL 쿼리 생성에 사용되어 DB에서 비정상적인 쿼리가 실행될 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR1-02",
+      "name": "코드 삽입",
+      "nameEn": "Code Injection",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-94"
+      ],
+      "severity": "상",
+      "descriptionSummary": "검증되지 않은 외부 입력값이 코드 생성에 사용되어 공격자가 원하는 코드를 실행할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR1-03",
+      "name": "경로 조작 및 자원 삽입",
+      "nameEn": "Path Traversal and Resource Injection",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-22",
+        "CWE-99"
+      ],
+      "severity": "상",
+      "descriptionSummary": "검증되지 않은 외부 입력값이 파일 경로나 자원 식별자로 사용되어 시스템 자원에 비정상적으로 접근할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR1-04",
+      "name": "크로스사이트 스크립팅(XSS)",
+      "nameEn": "Cross-Site Scripting",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-79"
+      ],
+      "severity": "상",
+      "descriptionSummary": "검증되지 않은 외부 입력값이 웹 페이지에 포함되어 사용자 브라우저에서 악성 스크립트가 실행될 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR1-05",
+      "name": "운영체제 명령어 삽입",
+      "nameEn": "OS Command Injection",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-78"
+      ],
+      "severity": "상",
+      "descriptionSummary": "검증되지 않은 외부 입력값이 운영체제 명령어 생성에 사용되어 임의의 명령어가 실행될 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR1-06",
+      "name": "위험한 형식 파일 업로드",
+      "nameEn": "Unrestricted Upload of File with Dangerous Type",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-434"
+      ],
+      "severity": "상",
+      "descriptionSummary": "서버 측에서 파일 확장자 등을 검증하지 않고 업로드를 허용하여 공격자가 악성 파일을 업로드할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR1-07",
+      "name": "신뢰되지 않는 URL 주소로 자동접속 연결",
+      "nameEn": "URL Redirection to Untrusted Site (Open Redirect)",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-601"
+      ],
+      "severity": "중",
+      "descriptionSummary": "사용자 입력값으로 리다이렉트할 URL을 검증 없이 사용하여 피싱 사이트 등으로 리다이렉트될 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR1-08",
+      "name": "크로스사이트 요청 위조(CSRF)",
+      "nameEn": "Cross-Site Request Forgery",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-352"
+      ],
+      "severity": "상",
+      "descriptionSummary": "사용자가 자신의 의지와 무관하게 공격자가 의도한 행위를 특정 웹사이트에 요청하게 되는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR1-09",
+      "name": "서버사이드 요청 위조(SSRF)",
+      "nameEn": "Server-Side Request Forgery",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-918"
+      ],
+      "severity": "상",
+      "descriptionSummary": "검증되지 않은 외부 입력값이 서버 측 요청의 대상 URL로 사용되어 내부 시스템에 비인가 접근이 가능한 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR1-10",
+      "name": "HTTP 응답분할",
+      "nameEn": "HTTP Response Splitting",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-113"
+      ],
+      "severity": "중",
+      "descriptionSummary": "HTTP 응답 헤더에 검증되지 않은 외부 입력값이 포함되어 헤더 조작이 가능한 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR1-11",
+      "name": "정수형 오버플로우",
+      "nameEn": "Integer Overflow",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-190"
+      ],
+      "severity": "중",
+      "descriptionSummary": "정수형 변수의 값이 허용 범위를 초과하여 의도하지 않은 결과가 발생할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR1-12",
+      "name": "보안기능 결정에 사용되는 부적절한 입력값",
+      "nameEn": "Reliance on Untrusted Inputs in a Security Decision",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-807"
+      ],
+      "severity": "상",
+      "descriptionSummary": "쿠키, 환경변수, 히든 필드 등 사용자가 조작 가능한 값을 보안 기능의 판단 근거로 사용하는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR1-13",
+      "name": "메모리 버퍼 오버플로우",
+      "nameEn": "Buffer Overflow",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-119",
+        "CWE-120"
+      ],
+      "severity": "상",
+      "descriptionSummary": "메모리 버퍼의 경계를 초과하여 데이터를 쓰거나 읽어 비정상 동작이 발생할 수 있는 보안약점",
+      "languages": [
+        "c"
+      ]
+    },
+    {
+      "id": "SR1-14",
+      "name": "포맷 스트링 삽입",
+      "nameEn": "Format String Vulnerability",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-134"
+      ],
+      "severity": "상",
+      "descriptionSummary": "외부 입력값이 포맷 스트링으로 사용되어 메모리 내용 노출이나 비정상 동작이 발생할 수 있는 보안약점",
+      "languages": [
+        "c"
+      ]
+    },
+    {
+      "id": "SR1-15",
+      "name": "XML 외부개체 삽입(XXE)",
+      "nameEn": "XML External Entity Injection",
+      "category": {
+        "code": "SR1",
+        "name": "입력데이터 검증 및 표현"
+      },
+      "cweIds": [
+        "CWE-611"
+      ],
+      "severity": "상",
+      "descriptionSummary": "XML 파싱 시 외부 엔티티 처리가 활성화되어 있어 서버 파일 읽기, SSRF 등이 가능한 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-01",
+      "name": "적절한 인증 없는 중요기능 허용",
+      "nameEn": "Missing Authentication for Critical Function",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-306"
+      ],
+      "severity": "상",
+      "descriptionSummary": "중요 기능에 대해 인증 절차가 누락되어 비인가 사용자가 중요 기능을 실행할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-02",
+      "name": "부적절한 인가",
+      "nameEn": "Improper Authorization",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-285"
+      ],
+      "severity": "상",
+      "descriptionSummary": "접근제어가 부적절하여 인가되지 않은 사용자가 자원에 접근할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-03",
+      "name": "중요한 자원에 대한 잘못된 권한 설정",
+      "nameEn": "Incorrect Permission Assignment for Critical Resource",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-732"
+      ],
+      "severity": "상",
+      "descriptionSummary": "중요 자원(파일, 디렉토리 등)에 대해 부적절한 권한이 설정되어 비인가 접근이 가능한 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-04",
+      "name": "취약한 암호화 알고리즘 사용",
+      "nameEn": "Use of a Broken or Risky Cryptographic Algorithm",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-327"
+      ],
+      "severity": "상",
+      "descriptionSummary": "DES, MD5, SHA-1 등 안전하지 않은 암호화 알고리즘을 사용하는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-05",
+      "name": "암호화되지 않은 중요정보",
+      "nameEn": "Cleartext Storage/Transmission of Sensitive Information",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-311",
+        "CWE-312",
+        "CWE-319"
+      ],
+      "severity": "상",
+      "descriptionSummary": "중요정보(비밀번호, 개인정보 등)가 평문으로 저장되거나 전송되는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-06",
+      "name": "하드코드된 중요정보",
+      "nameEn": "Hard-coded Credentials",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-798",
+        "CWE-259"
+      ],
+      "severity": "상",
+      "descriptionSummary": "비밀번호, API 키 등 중요정보가 소스코드에 하드코딩되어 노출될 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-07",
+      "name": "충분하지 않은 키 길이 사용",
+      "nameEn": "Inadequate Encryption Strength",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-326"
+      ],
+      "severity": "중",
+      "descriptionSummary": "암호화에 사용되는 키의 길이가 충분하지 않아 암호가 해독될 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-08",
+      "name": "적절하지 않은 난수값 사용",
+      "nameEn": "Use of Insufficiently Random Values",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-330"
+      ],
+      "severity": "중",
+      "descriptionSummary": "예측 가능한 난수를 보안 기능에 사용하여 공격자가 다음 값을 예측할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-09",
+      "name": "취약한 비밀번호 허용",
+      "nameEn": "Weak Password Requirements",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-521"
+      ],
+      "severity": "중",
+      "descriptionSummary": "비밀번호 생성 시 강도 검증이 부족하여 취약한 비밀번호가 설정될 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-10",
+      "name": "부적절한 전자서명 확인",
+      "nameEn": "Improper Verification of Cryptographic Signature",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-347"
+      ],
+      "severity": "상",
+      "descriptionSummary": "전자서명에 대한 유효성 검증이 부적절하여 무결성이 보장되지 않는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-11",
+      "name": "충분하지 않은 인증정보 보호",
+      "nameEn": "Insufficiently Protected Credentials",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-522"
+      ],
+      "severity": "상",
+      "descriptionSummary": "인증정보(비밀번호, 토큰 등)가 충분히 보호되지 않아 탈취될 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-12",
+      "name": "무결성 검사 없는 코드 다운로드",
+      "nameEn": "Download of Code Without Integrity Check",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-494"
+      ],
+      "severity": "상",
+      "descriptionSummary": "원격에서 다운로드한 코드의 무결성을 검증하지 않고 실행하는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-13",
+      "name": "반복된 인증시도 제한 기능 부재",
+      "nameEn": "Improper Restriction of Excessive Authentication Attempts",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-307"
+      ],
+      "severity": "상",
+      "descriptionSummary": "로그인 시도 횟수를 제한하지 않아 무차별 대입 공격(Brute Force)이 가능한 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-14",
+      "name": "취약한 비밀번호 복구",
+      "nameEn": "Weak Password Recovery Mechanism",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-640"
+      ],
+      "severity": "중",
+      "descriptionSummary": "비밀번호 복구 메커니즘이 취약하여 공격자가 타인의 비밀번호를 재설정할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-15",
+      "name": "솔트 없이 일방향 해시함수 사용",
+      "nameEn": "Use of One-Way Hash without Salt",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-759"
+      ],
+      "severity": "상",
+      "descriptionSummary": "비밀번호 해시 시 솔트를 사용하지 않아 레인보우 테이블 공격에 취약한 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR2-16",
+      "name": "사용자 하드디스크에 저장되는 쿠키를 통한 정보 노출",
+      "nameEn": "Sensitive Cookie in HTTPS Session Without Secure Attribute",
+      "category": {
+        "code": "SR2",
+        "name": "보안기능"
+      },
+      "cweIds": [
+        "CWE-539"
+      ],
+      "severity": "중",
+      "descriptionSummary": "쿠키에 중요정보가 포함되어 있으나 적절한 보안 속성이 설정되지 않은 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR3-01",
+      "name": "경쟁조건: 검사 시점과 사용 시점(TOCTOU)",
+      "nameEn": "Time-of-Check Time-of-Use Race Condition",
+      "category": {
+        "code": "SR3",
+        "name": "시간 및 상태"
+      },
+      "cweIds": [
+        "CWE-367"
+      ],
+      "severity": "중",
+      "descriptionSummary": "자원의 검사 시점과 사용 시점 사이에 상태가 변경되어 보안 검사가 우회될 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR3-02",
+      "name": "종료되지 않는 반복문 또는 재귀함수",
+      "nameEn": "Uncontrolled Recursion / Infinite Loop",
+      "category": {
+        "code": "SR3",
+        "name": "시간 및 상태"
+      },
+      "cweIds": [
+        "CWE-835",
+        "CWE-674"
+      ],
+      "severity": "중",
+      "descriptionSummary": "반복문이나 재귀함수의 종료 조건이 부적절하여 무한 루프가 발생할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR4-01",
+      "name": "오류 메시지 정보노출",
+      "nameEn": "Information Exposure Through an Error Message",
+      "category": {
+        "code": "SR4",
+        "name": "에러처리"
+      },
+      "cweIds": [
+        "CWE-209"
+      ],
+      "severity": "중",
+      "descriptionSummary": "오류 메시지에 시스템 내부 정보(스택 트레이스, DB 정보 등)가 포함되어 공격에 활용될 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR4-02",
+      "name": "오류 상황 대응 부재",
+      "nameEn": "Improper Check or Handling of Exceptional Conditions",
+      "category": {
+        "code": "SR4",
+        "name": "에러처리"
+      },
+      "cweIds": [
+        "CWE-390",
+        "CWE-754"
+      ],
+      "severity": "중",
+      "descriptionSummary": "오류 상황을 적절히 처리하지 않아 프로그램이 비정상 동작할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR4-03",
+      "name": "부적절한 예외 처리",
+      "nameEn": "Improper Handling of Exceptional Conditions",
+      "category": {
+        "code": "SR4",
+        "name": "에러처리"
+      },
+      "cweIds": [
+        "CWE-755"
+      ],
+      "severity": "중",
+      "descriptionSummary": "광범위한 예외를 처리하여 특정 예외에 대한 적절한 대응이 이루어지지 않는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR5-01",
+      "name": "Null Pointer 역참조",
+      "nameEn": "NULL Pointer Dereference",
+      "category": {
+        "code": "SR5",
+        "name": "코드오류"
+      },
+      "cweIds": [
+        "CWE-476"
+      ],
+      "severity": "중",
+      "descriptionSummary": "NULL일 수 있는 객체를 검증 없이 사용하여 NullPointerException이 발생할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR5-02",
+      "name": "부적절한 자원 해제",
+      "nameEn": "Improper Resource Shutdown or Release",
+      "category": {
+        "code": "SR5",
+        "name": "코드오류"
+      },
+      "cweIds": [
+        "CWE-404"
+      ],
+      "severity": "중",
+      "descriptionSummary": "사용한 자원(파일, DB 연결, 소켓 등)을 적절히 해제하지 않아 자원 누수가 발생하는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR5-03",
+      "name": "해제된 자원 사용",
+      "nameEn": "Use After Free",
+      "category": {
+        "code": "SR5",
+        "name": "코드오류"
+      },
+      "cweIds": [
+        "CWE-416"
+      ],
+      "severity": "상",
+      "descriptionSummary": "이미 해제된 자원을 다시 사용하여 비정상 동작이 발생할 수 있는 보안약점",
+      "languages": [
+        "c"
+      ]
+    },
+    {
+      "id": "SR5-04",
+      "name": "초기화되지 않은 변수 사용",
+      "nameEn": "Use of Uninitialized Variable",
+      "category": {
+        "code": "SR5",
+        "name": "코드오류"
+      },
+      "cweIds": [
+        "CWE-457"
+      ],
+      "severity": "중",
+      "descriptionSummary": "변수를 초기화하지 않고 사용하여 예측 불가능한 동작이 발생할 수 있는 보안약점",
+      "languages": [
+        "c"
+      ]
+    },
+    {
+      "id": "SR5-05",
+      "name": "신뢰할 수 없는 데이터의 역직렬화",
+      "nameEn": "Deserialization of Untrusted Data",
+      "category": {
+        "code": "SR5",
+        "name": "코드오류"
+      },
+      "cweIds": [
+        "CWE-502"
+      ],
+      "severity": "상",
+      "descriptionSummary": "신뢰할 수 없는 데이터를 역직렬화하여 원격 코드 실행 등의 공격이 가능한 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR6-01",
+      "name": "잘못된 세션에 의한 데이터 정보노출",
+      "nameEn": "Data Information Exposure Through Wrong Session",
+      "category": {
+        "code": "SR6",
+        "name": "캡슐화"
+      },
+      "cweIds": [
+        "CWE-488"
+      ],
+      "severity": "상",
+      "descriptionSummary": "다중 스레드 환경에서 세션 데이터가 다른 사용자에게 노출될 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR6-02",
+      "name": "제거되지 않고 남은 디버그 코드",
+      "nameEn": "Leftover Debug Code",
+      "category": {
+        "code": "SR6",
+        "name": "캡슐화"
+      },
+      "cweIds": [
+        "CWE-489"
+      ],
+      "severity": "중",
+      "descriptionSummary": "디버깅 목적으로 작성된 코드가 제거되지 않고 배포되어 정보 노출 등의 위험이 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR6-03",
+      "name": "시스템 데이터 정보노출",
+      "nameEn": "Exposure of System Data to an Unauthorized Control Sphere",
+      "category": {
+        "code": "SR6",
+        "name": "캡슐화"
+      },
+      "cweIds": [
+        "CWE-497"
+      ],
+      "severity": "중",
+      "descriptionSummary": "시스템 내부 정보(서버 버전, 디렉토리 구조 등)가 외부에 노출되는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR6-04",
+      "name": "Public 메소드로부터 반환된 Private 배열",
+      "nameEn": "Exposure of Private Data Through Public Method",
+      "category": {
+        "code": "SR6",
+        "name": "캡슐화"
+      },
+      "cweIds": [
+        "CWE-495"
+      ],
+      "severity": "중",
+      "descriptionSummary": "Private 배열을 Public 메소드에서 직접 반환하여 외부에서 내부 데이터를 수정할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR6-05",
+      "name": "Private 배열에 Public 데이터 할당",
+      "nameEn": "Store of Private Data into Public Field",
+      "category": {
+        "code": "SR6",
+        "name": "캡슐화"
+      },
+      "cweIds": [
+        "CWE-496"
+      ],
+      "severity": "중",
+      "descriptionSummary": "외부에서 전달된 배열을 Private 필드에 직접 할당하여 외부에서 내부 데이터를 조작할 수 있는 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR7-01",
+      "name": "DNS lookup에 의존한 보안결정",
+      "nameEn": "Reliance on DNS Lookups in a Security Decision",
+      "category": {
+        "code": "SR7",
+        "name": "API 오용"
+      },
+      "cweIds": [
+        "CWE-350"
+      ],
+      "severity": "중",
+      "descriptionSummary": "DNS 조회 결과를 보안 결정에 사용하여 DNS 스푸핑 공격에 취약한 보안약점",
+      "languages": [
+        "java"
+      ]
+    },
+    {
+      "id": "SR7-02",
+      "name": "취약한 API 사용",
+      "nameEn": "Use of Potentially Dangerous Function",
+      "category": {
+        "code": "SR7",
+        "name": "API 오용"
+      },
+      "cweIds": [
+        "CWE-676"
+      ],
+      "severity": "중",
+      "descriptionSummary": "보안상 취약한 것으로 알려진 함수/API를 사용하는 보안약점",
+      "languages": [
+        "c"
+      ]
+    },
+    {
+      "id": "SR7-03",
+      "name": "부적절한 직렬화",
+      "nameEn": "Deserialization of Untrusted Data via API",
+      "category": {
+        "code": "SR7",
+        "name": "API 오용"
+      },
+      "cweIds": [
+        "CWE-502"
+      ],
+      "severity": "상",
+      "descriptionSummary": "API를 통해 수신된 데이터의 역직렬화 시 적절한 검증 없이 처리하는 보안약점",
+      "languages": [
+        "java"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "SR1-01",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "SQL 삽입",
+  "nameEn": "SQL Injection",
+  "cweIds": [
+    "CWE-89"
+  ],
+  "severity": "상",
+  "description": "검증되지 않은 외부 입력값이 SQL 쿼리 생성에 사용되어 DB에서 비정상적인 쿼리가 실행될 수 있는 보안약점",
+  "diagnosisCriteria": "외부 입력값이 SQL 쿼리문 생성에 직접 사용되는지 확인. PreparedStatement 또는 ORM 파라미터 바인딩 사용 여부 점검",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "String query = \"SELECT * FROM users WHERE id = '\" + userInput + \"'\";\nStatement stmt = conn.createStatement();\nResultSet rs = stmt.executeQuery(query);",
+        "explanation": "외부 입력값(userInput)이 SQL 쿼리에 직접 결합되어 SQL 삽입 공격이 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "String query = \"SELECT * FROM users WHERE id = ?\";\nPreparedStatement pstmt = conn.prepareStatement(query);\npstmt.setString(1, userInput);\nResultSet rs = pstmt.executeQuery();",
+        "explanation": "PreparedStatement의 파라미터 바인딩을 사용하여 SQL 삽입 방지"
+      }
+    ]
+  },
+  "remediation": "1) PreparedStatement 객체를 사용하여 파라미터 바인딩 방식으로 쿼리 실행\n2) ORM 프레임워크 사용 시 파라미터 바인딩 적용\n3) 입력값에 대한 화이트리스트 검증 수행\n4) 최소 권한 원칙으로 DB 계정 관리",
+  "references": [
+    "CWE-89",
+    "OWASP Top 10 2021 A03"
+  ]
+}

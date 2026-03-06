@@ -1,0 +1,35 @@
+{
+  "id": "SR2-13",
+  "category": {
+    "code": "SR2",
+    "name": "보안기능"
+  },
+  "name": "반복된 인증시도 제한 기능 부재",
+  "nameEn": "Improper Restriction of Excessive Authentication Attempts",
+  "cweIds": [
+    "CWE-307"
+  ],
+  "severity": "상",
+  "description": "로그인 시도 횟수를 제한하지 않아 무차별 대입 공격(Brute Force)이 가능한 보안약점",
+  "diagnosisCriteria": "로그인 실패 횟수 제한 및 계정 잠금 정책 적용 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "public boolean login(String username, String password) {\n    return userService.authenticate(username, password);\n}",
+        "explanation": "로그인 시도 횟수 제한 없이 무제한 인증 시도 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "public boolean login(String username, String password) {\n    int failCount = loginAttemptService.getFailCount(username);\n    if (failCount >= 5) {\n        throw new AccountLockedException(\"계정이 잠겼습니다. 30분 후 재시도하세요.\");\n    }\n    boolean result = userService.authenticate(username, password);\n    if (!result) {\n        loginAttemptService.incrementFailCount(username);\n    } else {\n        loginAttemptService.resetFailCount(username);\n    }\n    return result;\n}",
+        "explanation": "5회 실패 시 계정 잠금으로 무차별 대입 공격 방지"
+      }
+    ]
+  },
+  "remediation": "1) 로그인 실패 횟수 제한 (5회 등)\n2) 계정 잠금 정책 적용\n3) CAPTCHA 적용\n4) 실패 시 지연 시간 증가 (Rate Limiting)",
+  "references": [
+    "CWE-307"
+  ]
+}

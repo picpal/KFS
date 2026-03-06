@@ -1,0 +1,35 @@
+{
+  "id": "SR1-11",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "정수형 오버플로우",
+  "nameEn": "Integer Overflow",
+  "cweIds": [
+    "CWE-190"
+  ],
+  "severity": "중",
+  "description": "정수형 변수의 값이 허용 범위를 초과하여 의도하지 않은 결과가 발생할 수 있는 보안약점",
+  "diagnosisCriteria": "정수 연산 수행 시 오버플로우 검증 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "int size = Integer.parseInt(request.getParameter(\"size\"));\nbyte[] buffer = new byte[size]; // size가 음수이면 NegativeArraySizeException",
+        "explanation": "정수 오버플로우로 인한 비정상 메모리 할당"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "int size = Integer.parseInt(request.getParameter(\"size\"));\nif (size < 0 || size > MAX_BUFFER_SIZE) {\n    throw new IllegalArgumentException(\"Invalid size\");\n}\nbyte[] buffer = new byte[size];",
+        "explanation": "범위 검증을 수행하여 오버플로우 방지"
+      }
+    ]
+  },
+  "remediation": "1) 정수 연산 전 범위 검증 수행\n2) 적절한 크기의 정수형 사용\n3) Math.addExact() 등 오버플로우 감지 함수 사용",
+  "references": [
+    "CWE-190"
+  ]
+}

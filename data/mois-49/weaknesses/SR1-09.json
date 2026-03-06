@@ -1,0 +1,36 @@
+{
+  "id": "SR1-09",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "서버사이드 요청 위조(SSRF)",
+  "nameEn": "Server-Side Request Forgery",
+  "cweIds": [
+    "CWE-918"
+  ],
+  "severity": "상",
+  "description": "검증되지 않은 외부 입력값이 서버 측 요청의 대상 URL로 사용되어 내부 시스템에 비인가 접근이 가능한 보안약점",
+  "diagnosisCriteria": "서버에서 외부 URL 요청 시 입력값의 내부 IP/호스트 필터링 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "String url = request.getParameter(\"url\");\nURL targetUrl = new URL(url);\nHttpURLConnection conn = (HttpURLConnection) targetUrl.openConnection();",
+        "explanation": "사용자 입력 URL로 서버 측 요청을 수행하여 내부 네트워크 접근 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "String url = request.getParameter(\"url\");\nURL targetUrl = new URL(url);\nInetAddress addr = InetAddress.getByName(targetUrl.getHost());\nif (addr.isLoopbackAddress() || addr.isSiteLocalAddress()) {\n    throw new SecurityException(\"Internal address not allowed\");\n}\n// 허용된 도메인 화이트리스트 검증\nList<String> allowed = Arrays.asList(\"api.example.com\");\nif (!allowed.contains(targetUrl.getHost())) {\n    throw new SecurityException(\"Domain not allowed\");\n}",
+        "explanation": "내부 IP 차단 및 허용 도메인 화이트리스트 검증"
+      }
+    ]
+  },
+  "remediation": "1) 요청 대상 URL의 내부 IP/루프백 주소 차단\n2) 허용 도메인 화이트리스트 적용\n3) 불필요한 프로토콜(file://, gopher://) 차단",
+  "references": [
+    "CWE-918",
+    "OWASP Top 10 2021 A10"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "SR2-08",
+  "category": {
+    "code": "SR2",
+    "name": "보안기능"
+  },
+  "name": "적절하지 않은 난수값 사용",
+  "nameEn": "Use of Insufficiently Random Values",
+  "cweIds": [
+    "CWE-330"
+  ],
+  "severity": "중",
+  "description": "예측 가능한 난수를 보안 기능에 사용하여 공격자가 다음 값을 예측할 수 있는 보안약점",
+  "diagnosisCriteria": "보안 기능에 java.util.Random 등 비보안 난수 생성기 사용 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "Random random = new Random();\nString token = String.valueOf(random.nextInt());",
+        "explanation": "java.util.Random은 예측 가능하여 보안 토큰 생성에 부적절"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "SecureRandom secureRandom = new SecureRandom();\nbyte[] tokenBytes = new byte[32];\nsecureRandom.nextBytes(tokenBytes);\nString token = Base64.getEncoder().encodeToString(tokenBytes);",
+        "explanation": "SecureRandom을 사용하여 암호학적으로 안전한 난수 생성"
+      }
+    ]
+  },
+  "remediation": "1) java.security.SecureRandom 사용\n2) 세션 ID, 토큰, 암호화 키 생성에 보안 난수 사용\n3) 시드값 하드코딩 금지",
+  "references": [
+    "CWE-330"
+  ]
+}

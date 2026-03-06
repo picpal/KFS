@@ -1,0 +1,35 @@
+{
+  "id": "SR7-03",
+  "category": {
+    "code": "SR7",
+    "name": "API 오용"
+  },
+  "name": "부적절한 직렬화",
+  "nameEn": "Deserialization of Untrusted Data via API",
+  "cweIds": [
+    "CWE-502"
+  ],
+  "severity": "상",
+  "description": "API를 통해 수신된 데이터의 역직렬화 시 적절한 검증 없이 처리하는 보안약점",
+  "diagnosisCriteria": "REST API 등에서 수신 데이터의 역직렬화 시 타입/크기 제한 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "@PostMapping(\"/api/data\")\npublic void processData(@RequestBody Object data) {\n    // Object 타입으로 수신 - 어떤 타입이든 역직렬화\n}",
+        "explanation": "Object 타입으로 수신하여 임의 타입의 역직렬화 허용"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "@PostMapping(\"/api/data\")\npublic void processData(@RequestBody @Valid UserDataDto data) {\n    // 명확한 DTO 타입으로 수신 + 유효성 검증\n}",
+        "explanation": "구체적인 DTO 타입으로 수신하고 @Valid로 유효성 검증"
+      }
+    ]
+  },
+  "remediation": "1) 구체적인 DTO 타입으로 역직렬화\n2) @Valid 등으로 입력값 유효성 검증\n3) 역직렬화 시 허용 타입 제한\n4) 최대 크기 제한 적용",
+  "references": [
+    "CWE-502"
+  ]
+}

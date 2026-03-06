@@ -1,0 +1,36 @@
+{
+  "id": "SR1-15",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "XML 외부개체 삽입(XXE)",
+  "nameEn": "XML External Entity Injection",
+  "cweIds": [
+    "CWE-611"
+  ],
+  "severity": "상",
+  "description": "XML 파싱 시 외부 엔티티 처리가 활성화되어 있어 서버 파일 읽기, SSRF 등이 가능한 보안약점",
+  "diagnosisCriteria": "XML 파서의 외부 엔티티 처리 비활성화 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();\nDocumentBuilder db = dbf.newDocumentBuilder();\nDocument doc = db.parse(xmlInput);",
+        "explanation": "외부 엔티티 처리가 기본 활성화되어 XXE 공격 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();\ndbf.setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true);\ndbf.setFeature(\"http://xml.org/sax/features/external-general-entities\", false);\ndbf.setFeature(\"http://xml.org/sax/features/external-parameter-entities\", false);\nDocumentBuilder db = dbf.newDocumentBuilder();\nDocument doc = db.parse(xmlInput);",
+        "explanation": "DTD 및 외부 엔티티 처리를 비활성화하여 XXE 방지"
+      }
+    ]
+  },
+  "remediation": "1) XML 파서의 외부 엔티티 처리 비활성화\n2) DTD(Document Type Definition) 처리 비활성화\n3) 안전한 XML 파서 설정 사용",
+  "references": [
+    "CWE-611",
+    "OWASP Top 10 2021 A05"
+  ]
+}

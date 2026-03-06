@@ -1,0 +1,35 @@
+{
+  "id": "SR7-01",
+  "category": {
+    "code": "SR7",
+    "name": "API 오용"
+  },
+  "name": "DNS lookup에 의존한 보안결정",
+  "nameEn": "Reliance on DNS Lookups in a Security Decision",
+  "cweIds": [
+    "CWE-350"
+  ],
+  "severity": "중",
+  "description": "DNS 조회 결과를 보안 결정에 사용하여 DNS 스푸핑 공격에 취약한 보안약점",
+  "diagnosisCriteria": "보안 결정(인증, 인가 등)에 DNS 역방향 조회 결과를 사용하는지 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "String hostname = InetAddress.getByName(clientIp).getHostName();\nif (hostname.endsWith(\".trusted.com\")) {\n    grantAccess(); // DNS lookup 결과로 접근 허용\n}",
+        "explanation": "DNS 스푸핑으로 호스트명이 위조될 수 있어 신뢰할 수 없음"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "// IP 주소 기반 접근 제어\nString clientIp = request.getRemoteAddr();\nList<String> allowedIps = loadAllowedIps();\nif (allowedIps.contains(clientIp)) {\n    grantAccess();\n}",
+        "explanation": "DNS 대신 IP 주소를 직접 사용하여 접근 제어"
+      }
+    ]
+  },
+  "remediation": "1) DNS 조회 결과 대신 IP 주소를 직접 사용\n2) DNS 기반 인증을 IP 기반으로 대체\n3) mTLS 등 인증서 기반 인증 사용",
+  "references": [
+    "CWE-350"
+  ]
+}

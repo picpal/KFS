@@ -1,0 +1,35 @@
+{
+  "id": "SR1-06",
+  "category": {
+    "code": "SR1",
+    "name": "입력데이터 검증 및 표현"
+  },
+  "name": "위험한 형식 파일 업로드",
+  "nameEn": "Unrestricted Upload of File with Dangerous Type",
+  "cweIds": [
+    "CWE-434"
+  ],
+  "severity": "상",
+  "description": "서버 측에서 파일 확장자 등을 검증하지 않고 업로드를 허용하여 공격자가 악성 파일을 업로드할 수 있는 보안약점",
+  "diagnosisCriteria": "업로드 파일의 확장자, MIME 타입, 파일 크기 검증 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "Part filePart = request.getPart(\"file\");\nString fileName = filePart.getSubmittedFileName();\nfilePart.write(\"/uploads/\" + fileName);",
+        "explanation": "업로드 파일에 대한 검증 없이 저장하여 웹셸 등 악성 파일 업로드 가능"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "Part filePart = request.getPart(\"file\");\nString fileName = filePart.getSubmittedFileName();\nString ext = fileName.substring(fileName.lastIndexOf(\".\")).toLowerCase();\nList<String> allowed = Arrays.asList(\".jpg\", \".png\", \".pdf\");\nif (!allowed.contains(ext)) {\n    throw new SecurityException(\"File type not allowed\");\n}\nString safeName = UUID.randomUUID() + ext;\nfilePart.write(\"/uploads/\" + safeName);",
+        "explanation": "허용 확장자 화이트리스트 검증 및 파일명 랜덤화"
+      }
+    ]
+  },
+  "remediation": "1) 업로드 파일 확장자 화이트리스트 검증\n2) 파일명을 랜덤하게 변경\n3) 업로드 디렉토리의 실행 권한 제거\n4) 파일 크기 제한 설정",
+  "references": [
+    "CWE-434"
+  ]
+}

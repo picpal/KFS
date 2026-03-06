@@ -1,0 +1,39 @@
+{
+  "id": "SR2-05",
+  "category": {
+    "code": "SR2",
+    "name": "보안기능"
+  },
+  "name": "암호화되지 않은 중요정보",
+  "nameEn": "Cleartext Storage/Transmission of Sensitive Information",
+  "cweIds": [
+    "CWE-311",
+    "CWE-312",
+    "CWE-319"
+  ],
+  "severity": "상",
+  "description": "중요정보(비밀번호, 개인정보 등)가 평문으로 저장되거나 전송되는 보안약점",
+  "diagnosisCriteria": "중요정보의 암호화 저장 및 암호화 전송(TLS) 여부 확인",
+  "codeExamples": {
+    "vulnerable": [
+      {
+        "language": "java",
+        "code": "// 비밀번호를 평문으로 DB에 저장\nString sql = \"INSERT INTO users (password) VALUES ('\" + password + \"')\";\n\n// HTTP로 중요정보 전송\nURL url = new URL(\"http://api.example.com/user\");",
+        "explanation": "비밀번호가 평문 저장되고, HTTP로 중요정보가 전송됨"
+      }
+    ],
+    "secure": [
+      {
+        "language": "java",
+        "code": "// 비밀번호 해시화 저장\nString hashedPw = BCrypt.hashpw(password, BCrypt.gensalt());\npstmt.setString(1, hashedPw);\n\n// HTTPS 사용\nURL url = new URL(\"https://api.example.com/user\");",
+        "explanation": "비밀번호를 해시화하여 저장하고, HTTPS로 암호화 전송"
+      }
+    ]
+  },
+  "remediation": "1) 비밀번호는 일방향 해시(bcrypt 등)로 저장\n2) 개인정보는 양방향 암호화 (AES 등)로 저장\n3) 전송 구간 암호화(TLS/HTTPS) 적용\n4) 설정 파일의 비밀번호도 암호화",
+  "references": [
+    "CWE-311",
+    "CWE-312",
+    "CWE-319"
+  ]
+}

@@ -86,13 +86,18 @@ describe("mois49 resources", () => {
     expect(res!.name).toBe("mois49-weaknesses");
   });
 
-  it("returns all 49 weaknesses", async () => {
+  it("returns all 49 weakness index entries", async () => {
     const res = resources.find((r) => r.uri === "kfs://mois49/weaknesses")!;
     const result = await res.callback(new URL("kfs://mois49/weaknesses"), {});
     const data = parseContents(result) as unknown[];
     expect(Array.isArray(data)).toBe(true);
     expect(data.length).toBe(49);
-    expect((data[0] as { id: string }).id).toBe("SR1-01");
+    const first = data[0] as { id: string; descriptionSummary: string; languages: string[] };
+    expect(first.id).toBe("SR1-01");
+    // Index entries have descriptionSummary and languages instead of full description/codeExamples
+    expect(first.descriptionSummary).toBeDefined();
+    expect(first.languages).toBeDefined();
+    expect(Array.isArray(first.languages)).toBe(true);
   });
 
   it("registers kfs://mois49/weakness/{id} template resource", () => {
@@ -116,6 +121,74 @@ describe("mois49 resources", () => {
     const tmpl = templates.find((t) => t.name === "mois49-weakness")!;
     const result = await tmpl.callback(
       new URL("kfs://mois49/weakness/UNKNOWN-99"),
+      { id: "UNKNOWN-99" },
+      {},
+    );
+    const data = parseContents(result) as { error: string };
+    expect(data.error).toContain("UNKNOWN-99");
+  });
+
+  it("registers kfs://mois49/weakness/{id}/examples template resource", () => {
+    const tmpl = templates.find((t) => t.name === "mois49-weakness-examples");
+    expect(tmpl).toBeDefined();
+  });
+
+  it("returns code examples for a weakness", async () => {
+    const tmpl = templates.find((t) => t.name === "mois49-weakness-examples")!;
+    const result = await tmpl.callback(
+      new URL("kfs://mois49/weakness/SR1-01/examples"),
+      { id: "SR1-01" },
+      {},
+    );
+    const data = parseContents(result) as {
+      id: string;
+      name: string;
+      codeExamples: { vulnerable: unknown[]; secure: unknown[] };
+    };
+    expect(data.id).toBe("SR1-01");
+    expect(data.name).toBe("SQL 삽입");
+    expect(data.codeExamples).toBeDefined();
+    expect(data.codeExamples.vulnerable).toBeDefined();
+    expect(data.codeExamples.secure).toBeDefined();
+  });
+
+  it("returns error for unknown ID in examples resource", async () => {
+    const tmpl = templates.find((t) => t.name === "mois49-weakness-examples")!;
+    const result = await tmpl.callback(
+      new URL("kfs://mois49/weakness/UNKNOWN-99/examples"),
+      { id: "UNKNOWN-99" },
+      {},
+    );
+    const data = parseContents(result) as { error: string };
+    expect(data.error).toContain("UNKNOWN-99");
+  });
+
+  it("registers kfs://mois49/weakness/{id}/diagnosis template resource", () => {
+    const tmpl = templates.find((t) => t.name === "mois49-weakness-diagnosis");
+    expect(tmpl).toBeDefined();
+  });
+
+  it("returns diagnosis info for a weakness", async () => {
+    const tmpl = templates.find((t) => t.name === "mois49-weakness-diagnosis")!;
+    const result = await tmpl.callback(
+      new URL("kfs://mois49/weakness/SR1-01/diagnosis"),
+      { id: "SR1-01" },
+      {},
+    );
+    const data = parseContents(result) as {
+      id: string;
+      name: string;
+      diagnosisCriteria: string | string[];
+    };
+    expect(data.id).toBe("SR1-01");
+    expect(data.name).toBe("SQL 삽입");
+    expect(data.diagnosisCriteria).toBeDefined();
+  });
+
+  it("returns error for unknown ID in diagnosis resource", async () => {
+    const tmpl = templates.find((t) => t.name === "mois49-weakness-diagnosis")!;
+    const result = await tmpl.callback(
+      new URL("kfs://mois49/weakness/UNKNOWN-99/diagnosis"),
       { id: "UNKNOWN-99" },
       {},
     );
